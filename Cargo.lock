@@ -169,6 +169,7 @@ dependencies = [
  "clap",
  "error-location",
  "interprocess",
+ "libc",
  "thiserror",
  "widestring",
 ]

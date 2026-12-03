@@ -16,6 +16,7 @@ axum                  = { version = "0.8.9" }
 clap                  = { version = "4.6.10" }
 error-location        = { version = "0.1.0" }
 interprocess          = { version = "2.4.11" }
+libc                  = { version = "0.2.191" }
 thiserror             = { version = "2.0.21" }
 widestring            = { version = "1.2.1" }
 

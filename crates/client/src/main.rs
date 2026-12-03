@@ -23,7 +23,8 @@ fn connect_or_spawn() -> io::Result<Stream> {
         Err(_) => {}
     }
 
-    let exe = std::env::current_exe()?.with_file_name("server.exe");
+    let exe =
+        std::env::current_exe()?.with_file_name(format!("server{}", std::env::consts::EXE_SUFFIX));
     let mut cmd = Command::new(exe);
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())
