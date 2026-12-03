@@ -1,0 +1,19 @@
+[package]
+name                  = "common"
+version               = { workspace = true }
+edition               = { workspace = true }
+license               = { workspace = true }
+repository            = { workspace = true }
+
+[dependencies]
+axum                  = { workspace = true }
+clap                  = { workspace = true }
+error-location        = { workspace = true }
+interprocess          = { workspace = true }
+thiserror             = { workspace = true }
+widestring            = { workspace = true }
+
+[dev-dependencies]
+
+[lints]
+workspace             = true
