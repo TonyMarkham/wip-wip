@@ -7,7 +7,8 @@ use std::{
 const LOCK_FILE_NAME: &str = "server.lock";
 
 fn main() -> io::Result<()> {
-    // Held for the server's whole life; Windows releases it if the process dies.
+    // Held for the server's whole life. The OS drops it if the process dies
+    // (LockFileEx on Windows, flock on Unix), so a crash never leaves it stuck.
     // Not truncating: another process may hold this file locked.
     let lock = OpenOptions::new()
         .create(true)
@@ -15,7 +16,7 @@ fn main() -> io::Result<()> {
         .truncate(false)
         .open(common::state_dir()?.join(LOCK_FILE_NAME))?;
     if lock.try_lock().is_err() {
-        return Ok(()); // another server already owns this user's pipe
+        return Ok(()); // another server already owns this user's socket
     }
 
     let listener = common::bind_listener()?;

@@ -6,6 +6,30 @@ use std::{
 };
 
 fn main() -> io::Result<()> {
+    match std::env::args().nth(1).as_deref() {
+        Some("status") => status(),
+        _ => hello(),
+    }
+}
+
+/// Prints where the files live and whether a server is answering.
+/// Never starts a server.
+fn status() -> io::Result<()> {
+    println!("state folder: {}", common::state_dir()?.display());
+    match Stream::connect(common::socket_name()?) {
+        Ok(conn) => {
+            let mut conn = BufReader::new(conn);
+            conn.get_mut().write_all(b"status\n")?;
+            let mut reply = String::new();
+            conn.read_line(&mut reply)?;
+            print!("server: running, {reply}");
+        }
+        Err(_) => println!("server: not running"),
+    }
+    Ok(())
+}
+
+fn hello() -> io::Result<()> {
     let mut conn = BufReader::new(connect_or_spawn()?);
     conn.get_mut().write_all(b"hello\n")?;
     let mut reply = String::new();
@@ -23,8 +47,8 @@ fn connect_or_spawn() -> io::Result<Stream> {
         Err(_) => {}
     }
 
-    let exe =
-        std::env::current_exe()?.with_file_name(format!("server{}", std::env::consts::EXE_SUFFIX));
+    let exe = std::env::current_exe()?
+        .with_file_name(format!("wip-wip-server{}", std::env::consts::EXE_SUFFIX));
     let mut cmd = Command::new(exe);
     cmd.stdin(Stdio::null())
         .stdout(Stdio::null())

@@ -7,19 +7,14 @@ use std::{io, os::windows::process::CommandExt, path::PathBuf, process::Command}
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
-const LOCAL_APP_DATA: &str = "LOCALAPPDATA";
 const GLOBAL_SERVER_DIRECTORY: &str = "wip-wip";
 const USERNAME: &str = "USERNAME";
 
-/// %LOCALAPPDATA%\wip-wip, which holds the lock file.
+/// ~/.local/wip-wip (C:\Users\<you>\.local\wip-wip), which holds the lock file.
 pub fn state_dir() -> io::Result<PathBuf> {
-    let base = std::env::var_os(LOCAL_APP_DATA).ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::NotFound,
-            format!("{LOCAL_APP_DATA} is not set"),
-        )
-    })?;
-    let dir = PathBuf::from(base).join("wip-wip");
+    let home = std::env::home_dir()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "cannot find your home folder"))?;
+    let dir = home.join(".local").join(GLOBAL_SERVER_DIRECTORY);
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
 }

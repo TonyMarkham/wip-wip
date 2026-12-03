@@ -12,23 +12,14 @@ use std::{
 
 const APP_DIRECTORY: &str = "wip-wip";
 const SOCKET_FILE_NAME: &str = "server.sock";
-const XDG_RUNTIME_DIR: &str = "XDG_RUNTIME_DIR";
-const HOME: &str = "HOME";
 
-/// $XDG_RUNTIME_DIR/wip-wip, or ~/.local/state/wip-wip if that isn't set.
-/// Holds the lock file and the socket. Only you can enter it (mode 0700).
+/// ~/.local/wip-wip. Holds the lock file and the socket. Unlike
+/// $XDG_RUNTIME_DIR it survives logout, so a running server's socket is
+/// never deleted out from under it. Only you can enter it (mode 0700).
 pub fn state_dir() -> io::Result<PathBuf> {
-    let base = match (std::env::var_os(XDG_RUNTIME_DIR), std::env::var_os(HOME)) {
-        (Some(runtime), _) => PathBuf::from(runtime),
-        (None, Some(home)) => PathBuf::from(home).join(".local").join("state"),
-        (None, None) => {
-            return Err(io::Error::new(
-                io::ErrorKind::NotFound,
-                format!("neither {XDG_RUNTIME_DIR} nor {HOME} is set"),
-            ));
-        }
-    };
-    let dir = base.join(APP_DIRECTORY);
+    let home = std::env::home_dir()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "cannot find your home folder"))?;
+    let dir = home.join(".local").join(APP_DIRECTORY);
     DirBuilder::new().recursive(true).mode(0o700).create(&dir)?;
     // mode() is reduced by the umask and only applies when the folder is new,
     // so set the permissions again explicitly.
