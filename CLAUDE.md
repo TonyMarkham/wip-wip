@@ -1,8 +1,8 @@
 # wip-wip
 
 The backbone of a Git GUI in the spirit of GitKraken. `git-ops` and the
-server are the backbone; the client is a stand-in for the GUI while it
-doesn't exist yet.
+server are the backbone; the client is a CLI for exercising the server and
+git-ops, and for prototyping features before they get a UX.
 
 ## Working agreement
 
