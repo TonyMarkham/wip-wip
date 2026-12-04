@@ -39,7 +39,7 @@ pub enum Error {
         /// Where the error was raised.
         location: ErrorLocation,
     },
-    /// A string is not an SSH repository URL.
+    /// A string is not a repository URL wip-wip can reach.
     #[error("{message} {location}")]
     InvalidRepoUrl {
         /// What failed.

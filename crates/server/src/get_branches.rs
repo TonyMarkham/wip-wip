@@ -8,8 +8,8 @@ use proto::{GetBranchesRequest, GetBranchesResponse};
 use axum_extra::protobuf::{Protobuf, ProtobufRejection};
 use std::sync::atomic::Ordering;
 
-/// `POST /get-branches`: the branches the repository at the requested SSH
-/// URL has right now.
+/// `POST /get-branches`: the branches the repository at the requested URL
+/// has right now, read over SSH or HTTPS as the URL's form says.
 ///
 /// The request is taken as a `Result` so that a body that isn't a
 /// `GetBranchesRequest` also gets an `ErrorResponse`, not axum's plain-text

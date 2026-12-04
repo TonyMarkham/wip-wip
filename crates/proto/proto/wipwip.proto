@@ -12,7 +12,8 @@ message HealthResponse {
 
 // Body of POST /get-branches.
 message GetBranchesRequest {
-  // SSH address of the repository, for example git@github.com:TonyMarkham/wip-wip.git
+  // Address of the repository, over SSH or HTTPS, for example
+  // git@github.com:TonyMarkham/wip-wip.git or https://github.com/TonyMarkham/wip-wip.git
   string url = 1;
 }
 

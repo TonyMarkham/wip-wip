@@ -1,6 +1,7 @@
 //! What the wip-wip client and server share: where the server's files
 //! live, the local socket they talk over, how the client starts the server,
-//! the HTTP routes, and the validated repository URL.
+//! the HTTP routes, and the validated repository URL with the transport it
+//! is reached over.
 
 #![deny(missing_docs)]
 
@@ -8,6 +9,7 @@ mod app;
 mod error;
 mod repo_url;
 mod routes;
+mod transport;
 
 #[cfg(windows)]
 mod windows;
@@ -30,4 +32,5 @@ pub use crate::{
     error::{Error as CommonError, result::Result as CommonResult},
     repo_url::RepoUrl,
     routes::{GET_BRANCHES_PATH, HEALTH_PATH, PROTOBUF_CONTENT_TYPE},
+    transport::Transport,
 };

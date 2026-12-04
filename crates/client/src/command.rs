@@ -11,9 +11,11 @@ pub(crate) enum Command {
     /// Shows that the server is running, and its process ID.
     Health,
     /// Lists the branches a repository has right now. The server reads them
-    /// over SSH with your SSH agent's key.
+    /// over SSH with your SSH agent's key, or over HTTPS with git's
+    /// credential helper, as the URL's form says.
     Git {
-        /// SSH address of the repository, such as git@github.com:owner/repo.git
+        /// Address of the repository, such as `git@github.com:owner/repo.git`
+        /// or `https://github.com/owner/repo.git`
         url: RepoUrl,
     },
 }

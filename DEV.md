@@ -52,7 +52,7 @@ the Rust crates' licences, so these are tracked by hand.
 | PCRE2 + sljit | bundled with libgit2 | BSD-style | all |
 | winhttp definition files | bundled with libgit2 | LGPL | Windows only |
 | libssh2 | `libssh2-sys` 0.3.4 | BSD-3-Clause | all |
-| OpenSSL | `openssl-sys` 0.9.x (libssh2's crypto backend) | Apache-2.0 (OpenSSL 3) | Linux, macOS only. Windows uses WinCNG |
+| OpenSSL | `openssl-sys` 0.9.x (libssh2's crypto backend on Linux and macOS, libgit2's HTTPS backend on Linux) | Apache-2.0 (OpenSSL 3) | Linux, macOS only. Windows uses WinCNG for SSH and WinHTTP for HTTPS; macOS uses SecureTransport for HTTPS |
 
 The full licence texts are in `libgit2/COPYING` inside the `libgit2-sys`
 crate and `libssh2/COPYING` inside the `libssh2-sys` crate.
@@ -132,13 +132,29 @@ Run `just notices` after any dependency change, and commit the result.
 - Stable Rust toolchain, edition 2024.
 - A C compiler, for libgit2 and libssh2: MSVC Build Tools on Windows,
   `cc`/`clang` on Linux and macOS.
-- Linux and macOS: OpenSSL development files (for example `libssl-dev` +
-  `pkg-config`) for libssh2.
+- Linux and macOS: OpenSSL development files and `pkg-config`, for
+  libssh2 and, on Linux, libgit2's HTTPS. Without them the build stops in
+  `openssl-sys` with "Could not find directory of OpenSSL installation".
+  - Debian, Ubuntu, WSL: `sudo apt install libssl-dev pkg-config`
+  - Fedora: `sudo dnf install openssl-devel pkgconf-pkg-config`
+  - macOS: `brew install openssl@3 pkg-config`
 - No `protoc` install is needed: `protox` compiles the `.proto` files.
 
 `just check-cross` can't check the server from Windows: git2's build
 scripts compile C code (zlib, OpenSSL, libgit2) for the target, which
 needs that platform's C toolchain. Every other crate cross-checks.
+
+## How `get-branches` reaches a repository
+
+The form of the URL picks the transport:
+
+| URL | Transport | Signs in with |
+|---|---|---|
+| `git@github.com:owner/repo.git` | SSH | your SSH agent's key |
+| `ssh://git@github.com/owner/repo.git` | SSH | your SSH agent's key |
+| `https://github.com/owner/repo.git` | HTTPS | nothing for a public repo, git's credential helper for a private one |
+
+`http://` URLs and HTTPS URLs that carry a password are refused.
 
 ## SSH setup for `get-branches`
 
@@ -161,3 +177,26 @@ Finding the agent:
 - **Windows:** fixed pipe `\\.\pipe\openssh-ssh-agent`.
 - **Linux / macOS:** the `SSH_AUTH_SOCK` environment variable, which
   the server inherits from the client that started it.
+
+## HTTPS setup for `get-branches`
+
+A public repository needs no setup. For a private one, libgit2 asks after
+the remote answers 401, and the server takes the credentials from git's
+credential helper, the same one `git fetch` uses (`credential.helper` in
+the system, global or XDG git config).
+
+- **Windows:** Git for Windows sets `credential.helper = manager` (Git
+  Credential Manager), which keeps the login in Windows Credential Manager
+  as `git:https://github.com`. `gh auth logout` doesn't remove it;
+  `git credential-manager github logout <user>` does.
+- **Linux / macOS / WSL:** configure a helper, for example Git Credential
+  Manager, `osxkeychain`, or `gh auth setup-git`.
+
+If the helper has no saved login it may open a sign-in window, and the
+request waits for it: libgit2 can't cancel a helper that is running. Run
+any `git` command against an HTTPS remote in a terminal first so the
+login is saved. To make a missing login fail at once instead, start the
+server with `GCM_INTERACTIVE=Never`; it inherits the environment of the
+client that starts it.
+
+The TLS certificate is checked against the system's trusted roots.

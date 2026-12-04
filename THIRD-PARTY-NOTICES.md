@@ -8,7 +8,7 @@ compiles into the server follow at the end, from `licenses/`.
 
 ## Overview
 
-- [Apache License 2.0](#Apache-2.0) (73)
+- [Apache License 2.0](#Apache-2.0) (74)
 - [MIT License](#MIT) (38)
 - [Unicode License v3](#Unicode-3.0) (19)
 - [BSD Zero Clause License](#0BSD) (2)
@@ -1390,6 +1390,7 @@ Used by:
 - [log 0.4.35](https://github.com/rust-lang/log)
 - [mime 0.3.18](https://github.com/hyperium/mime)
 - [once_cell 1.21.4](https://github.com/matklad/once_cell)
+- [openssl-probe 0.1.6](https://github.com/alexcrichton/openssl-probe)
 - [percent-encoding 2.3.2](https://github.com/servo/rust-url/)
 - [prost-derive 0.14.6](https://github.com/tokio-rs/prost)
 - [prost 0.14.6](https://github.com/tokio-rs/prost)
