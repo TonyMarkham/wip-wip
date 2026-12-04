@@ -1,8 +1,13 @@
 use crate::{ClientError, ClientResult};
 
 use axum_interprocess::LocalSocketClient;
-use common::{GET_BRANCHES_PATH, HEALTH_PATH, PROTOBUF_CONTENT_TYPE, RepoUrl, SERVER_BINARY};
-use proto::{ErrorResponse, GetBranchesRequest, GetBranchesResponse, HealthResponse, Login};
+use common::{
+    FETCH_PATH, GET_BRANCHES_PATH, HEALTH_PATH, PROTOBUF_CONTENT_TYPE, RepoUrl, SERVER_BINARY,
+};
+use proto::{
+    ErrorResponse, FetchRequest, FetchResponse, GetBranchesRequest, GetBranchesResponse,
+    HealthResponse, Login,
+};
 
 use bytes::Bytes;
 use http_body_util::Full;
@@ -85,17 +90,41 @@ impl ServerConnection {
         let body = GetBranchesRequest {
             url: url.as_str().to_owned(),
             login,
-        }
-        .encode_to_vec();
+        };
+        self.post(GET_BRANCHES_PATH, &body).await
+    }
+
+    /// `POST /fetch` from the remote called `remote` into the repository at
+    /// `repo_path`, which must be absolute, signing in to an HTTPS remote
+    /// with `login` when given.
+    pub(crate) async fn fetch(
+        &mut self,
+        repo_path: &str,
+        remote: &str,
+        login: Option<Login>,
+    ) -> ClientResult<FetchResponse> {
+        let body = FetchRequest {
+            repo_path: repo_path.to_owned(),
+            remote: remote.to_owned(),
+            login,
+        };
+        self.post(FETCH_PATH, &body).await
+    }
+
+    /// Sends `body` to `path` as a protobuf `POST`, and decodes the reply as
+    /// [`ServerConnection::call`] does.
+    async fn post<T: Message + Default>(
+        &mut self,
+        path: &str,
+        body: &impl Message,
+    ) -> ClientResult<T> {
         let request = Request::builder()
             .method(Method::POST)
-            .uri(GET_BRANCHES_PATH)
+            .uri(path)
             .header(CONTENT_TYPE, PROTOBUF_CONTENT_TYPE)
-            .body(Full::new(Bytes::from(body)))
+            .body(Full::new(Bytes::from(body.encode_to_vec())))
             .map_err(|e| {
-                ClientError::request(format!(
-                    "failed to build the {GET_BRANCHES_PATH} request: {e}"
-                ))
+                ClientError::request(format!("failed to build the {path} request: {e}"))
             })?;
         self.call(request).await
     }

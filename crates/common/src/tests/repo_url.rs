@@ -133,10 +133,59 @@ fn given_an_address_without_a_path_when_parsed_then_it_is_rejected() {
     assert!(matches!(result, Err(CommonError::InvalidRepoUrl { .. })));
 }
 
+/// git's rule: a `/` before the first `:` makes it a path, not scp-like.
 #[test]
-fn given_a_local_path_when_parsed_then_it_is_rejected() {
+fn given_a_slash_before_the_first_colon_when_parsed_then_it_is_a_local_path() -> CommonResult<()> {
     // given
     let address = "./repos/git@host:path";
+
+    // when
+    let url: RepoUrl = address.parse()?;
+
+    // then
+    assert_eq!(url.transport(), Transport::Local);
+    Ok(())
+}
+
+#[test]
+fn given_local_paths_in_each_form_when_parsed_then_they_are_kept_and_local() -> CommonResult<()> {
+    // given
+    let addresses = [
+        "/srv/git/wip-wip.git",
+        "../wip-wip",
+        "wip-wip",
+        r"C:\Users\Tony Markham\repos\wip-wip",
+        "C:/repos/wip-wip",
+        "file:///srv/git/wip-wip.git",
+    ];
+
+    for address in addresses {
+        // when
+        let url: RepoUrl = address.parse()?;
+
+        // then
+        assert_eq!(url.as_str(), address);
+        assert_eq!(url.transport(), Transport::Local, "{address}");
+    }
+    Ok(())
+}
+
+#[test]
+fn given_a_file_scheme_without_a_path_when_parsed_then_it_is_rejected() {
+    // given
+    let address = "file://";
+
+    // when
+    let result = address.parse::<RepoUrl>();
+
+    // then
+    assert!(matches!(result, Err(CommonError::InvalidRepoUrl { .. })));
+}
+
+#[test]
+fn given_an_empty_address_when_parsed_then_it_is_rejected() {
+    // given
+    let address = "";
 
     // when
     let result = address.parse::<RepoUrl>();

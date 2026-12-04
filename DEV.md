@@ -9,7 +9,7 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 
 | Crate | Version | Features | Licence | Used by | Purpose |
 |---|---|---|---|---|---|
-| `axum` | 0.8.9 | default | MIT | server, axum-interprocess | HTTP routes (`GET /health`, `POST /get-branches`) and the `Listener` trait |
+| `axum` | 0.8.9 | default | MIT | server, axum-interprocess | HTTP routes (`GET /health`, `POST /get-branches`, `POST /fetch`) and the `Listener` trait |
 | `axum-extra` | 0.12.6 | `protobuf` | MIT | server | `Protobuf<T>` request/response type |
 | `bytes` | 1.12.2 | — | MIT | client, axum-interprocess | request and response bodies |
 | `http-body-util` | 0.1.5 | — | MIT | client, axum-interprocess, server (tests) | `Full` request bodies, collecting response bodies |
@@ -17,7 +17,7 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 | `hyper-util` | 0.1.21 | `tokio` | MIT | axum-interprocess | `TokioIo` adapter between tokio IO and hyper |
 | `tokio` | 1.54.1 | `macros`, `rt-multi-thread`, `time` | MIT | server, client, axum-interprocess | async runtime |
 | `interprocess` | 2.4.11 | `tokio` | 0BSD OR Apache-2.0 | common, client, axum-interprocess | named pipe (Windows) / Unix domain socket (Linux, macOS) |
-| `git2` | 0.21.0 | `https`, `ssh` | MIT OR Apache-2.0 | git-ops | lists a remote's branches over SSH or HTTPS |
+| `git2` | 0.21.0 | `https`, `ssh` | MIT OR Apache-2.0 | git-ops | lists a remote's branches and fetches, over SSH, HTTPS or a local path |
 | `prost` | 0.14.6 | default | Apache-2.0 | proto, client, server (tests) | protobuf encode/decode |
 | `prost-build` | 0.14.6 | — | Apache-2.0 | proto (build-dependency) | generates Rust types from the `.proto` |
 | `protox` | 0.10.0 | — | MIT OR Apache-2.0 | proto (build-dependency) | pure-Rust protobuf compiler, so no `protoc` install is needed |
@@ -25,9 +25,10 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 | `tracing-subscriber` | 0.3.23 | `env-filter` | MIT | server, client (binaries only) | log output to stderr, filtered by `RUST_LOG` |
 | `thiserror` | 2.0.21 | — | MIT OR Apache-2.0 | every crate but proto | per-crate error enums |
 | `error-location` | 0.1.0 | — | MIT | every crate | `ErrorLocation` carried by every error variant |
-| `clap` | 4.6.10 | `derive` | MIT OR Apache-2.0 | client | `client health`, `client git <url>` |
-| `rpassword` | 7.5.5 | � | Apache-2.0 | client | reads a password or token from the terminal without echoing it |
+| `clap` | 4.6.10 | `derive` | MIT OR Apache-2.0 | client | `client health`, `client git <url>`, `client fetch <repo>` |
+| `rpassword` | 7.5.5 | — | Apache-2.0 | client | reads a password or token from the terminal without echoing it |
 | `libc` | 0.2.191 | — | MIT OR Apache-2.0 | common (Unix) | `setsid` for detaching the server |
+| `tempfile` | 3.27.0 | — | MIT OR Apache-2.0 | git-ops (tests) | temporary repositories for the fetch tests |
 | `widestring` | 1.2.1 | — | MIT OR Apache-2.0 | common (Windows) | UTF-16 SDDL string for the pipe's security descriptor |
 
 Declarations removed because nothing used them (cargo warned about
@@ -155,8 +156,18 @@ The form of the URL picks the transport:
 | `git@github.com:owner/repo.git` | SSH | your SSH agent's key |
 | `ssh://git@github.com/owner/repo.git` | SSH | your SSH agent's key |
 | `https://github.com/owner/repo.git` | HTTPS | nothing for a public repo, git's credential helper for a private one |
+| `/srv/repo.git`, `C:/repos/repo`, `../repo`, `file:///srv/repo.git` | local | nothing |
 
-`http://` URLs and HTTPS URLs that carry a password are refused.
+`http://` URLs and HTTPS URLs that carry a password are refused. A login
+sent for an SSH or local URL is refused too.
+
+`client fetch <repo> [--remote <name>]` fetches a remote (`origin` when
+none is named) into the repository at `<repo>`, from the URL the
+repository's config gives that remote, so the table above applies to
+that URL. A relative local URL is resolved against the server's working
+folder, not the repository's. The client prints `already up to date`, or
+each ref that changed as `old new name`, with `(none)` for the side that
+has no object. It shows no progress while the fetch runs.
 
 When the remote wants credentials the server can't supply, the server
 doesn't fail: it answers `CredentialsNeeded` with the reason, and the
@@ -325,7 +336,7 @@ needed.
 
 The client says what is wrong with the agent. Each message and its fix:
 
-**"no SSH agent answered at �"**: no agent is running. Start one and
+**"no SSH agent answered at …"**: no agent is running. Start one and
 load the key (step 3 makes this permanent):
 
 ```bash
@@ -339,8 +350,8 @@ agent:
 pkill wip-wip-server
 ```
 
-**"the server found no SSH agent at �, but this shell's agent is at
-�"**: the server was started before the agent, and copied the
+**"the server found no SSH agent at …, but this shell's agent is at
+…"**: the server was started before the agent, and copied the
 environment it had then. Stop it and run the request again:
 
 ```bash
@@ -351,13 +362,13 @@ pkill wip-wip-server
 ./target/release/client git git@github.com:TonyMarkham/wip-wip.git
 ```
 
-**"the SSH agent at � holds no keys"**: load the key:
+**"the SSH agent at … holds no keys"**: load the key:
 
 ```bash
 ssh-add ~/.ssh/id_ed25519
 ```
 
-**"� refused every key in the SSH agent at �"**: the agent's keys
+**"… refused every key in the SSH agent at …"**: the agent's keys
 aren't registered on GitHub. Compare the fingerprints:
 
 ```bash

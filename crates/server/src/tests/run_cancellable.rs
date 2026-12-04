@@ -1,4 +1,4 @@
-use crate::run_cancellable::run_cancellable;
+use crate::blocking::run_cancellable;
 
 use std::{
     sync::{

@@ -1,13 +1,12 @@
 use crate::ServerError;
 
 use common::RepoUrl;
-use git_ops::remote_branches;
+use git_ops::Remote;
 use proto::ErrorResponse;
 
 use axum::{http::StatusCode, response::IntoResponse as _};
 use http_body_util::BodyExt as _;
 use prost::Message as _;
-use std::sync::atomic::AtomicBool;
 
 const MESSAGE: &str = "git@example.com is not an SSH repository URL";
 /// Port 0 on the loopback address: the connection is refused at once,
@@ -42,8 +41,7 @@ async fn given_a_git_connect_error_when_it_becomes_a_response_then_the_client_ge
 -> Result<(), Box<dyn std::error::Error>> {
     // given
     let url: RepoUrl = UNREACHABLE_URL.parse()?;
-    let cancelled = AtomicBool::new(false);
-    let Err(source) = remote_branches(&url, None, &cancelled) else {
+    let Err(source) = Remote::detached(&url).branches() else {
         return Err("connecting to a port nothing listens on succeeded".into());
     };
     let error = ServerError::git(source);

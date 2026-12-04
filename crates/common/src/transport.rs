@@ -10,4 +10,7 @@ pub enum Transport {
     /// `https://[user@]host/path`. Needs no credentials for a public
     /// repository. For a private one, git's credential helper supplies them.
     Https,
+    /// A path on this machine (`/srv/repo.git`, `C:/repos/repo`,
+    /// `../repo`) or a `file://` URL. Needs no credentials.
+    Local,
 }

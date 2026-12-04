@@ -1,4 +1,4 @@
-use crate::cancel_on_drop::CancelOnDrop;
+use crate::blocking::CancelOnDrop;
 
 use std::sync::atomic::Ordering;
 

@@ -4,15 +4,14 @@
 //! ```text
 //! client health
 //! client git git@github.com:TonyMarkham/wip-wip.git
+//! client fetch ~/git/wip-wip --remote origin
 //! ```
 
 mod cli;
-mod command;
+mod commands;
 mod error;
-mod list_branches;
-mod login_prompt;
 mod server_connection;
-mod sign_in_problem;
+mod sign_in;
 
 #[cfg(test)]
 mod tests;

@@ -2,13 +2,9 @@
 //! running. Serves HTTP through axum over the user's local socket (a named
 //! pipe on Windows, a Unix domain socket on Linux and macOS).
 
-mod cancel_on_drop;
+mod blocking;
 mod error;
-mod get_branches;
-mod health;
-mod proto_convert;
-mod router;
-mod run_cancellable;
+mod routes;
 mod server_lock;
 
 #[cfg(test)]
@@ -16,7 +12,7 @@ mod tests;
 
 pub(crate) use crate::error::{Error as ServerError, result::Result as ServerResult};
 
-use crate::{router::router, server_lock::ServerLock};
+use crate::{routes::router, server_lock::ServerLock};
 
 use axum_interprocess::LocalSocketListener;
 

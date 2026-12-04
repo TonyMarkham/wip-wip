@@ -31,6 +31,6 @@ pub use crate::{
     app::SERVER_BINARY,
     error::{Error as CommonError, result::Result as CommonResult},
     repo_url::RepoUrl,
-    routes::{GET_BRANCHES_PATH, HEALTH_PATH, PROTOBUF_CONTENT_TYPE},
+    routes::{FETCH_PATH, GET_BRANCHES_PATH, HEALTH_PATH, PROTOBUF_CONTENT_TYPE},
     transport::Transport,
 };

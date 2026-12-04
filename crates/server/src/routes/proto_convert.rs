@@ -4,7 +4,9 @@
 //! orphan rule forbids those. The wire types are written `proto::…` in
 //! full, because several share a name with a git-ops type.
 
-use git_ops::{Branch, CredentialsNeeded, Login, RemoteOutcome};
+use git_ops::{
+    Branch, CredentialsNeeded, FetchSummary, Login, RefChange, RefUpdate, RemoteOutcome,
+};
 
 use std::path::PathBuf;
 
@@ -29,10 +31,38 @@ pub(crate) fn get_branches_outcome(
     }
 }
 
+/// What `POST /fetch` answers with, when the git work didn't fail.
+#[must_use]
+pub(crate) fn fetch_outcome(outcome: RemoteOutcome<FetchSummary>) -> proto::FetchOutcome {
+    match outcome {
+        RemoteOutcome::Done(summary) => proto::FetchOutcome::Summary(proto::FetchSummary {
+            updates: summary.updates.into_iter().map(ref_update).collect(),
+        }),
+        RemoteOutcome::CredentialsNeeded(needed) => {
+            proto::FetchOutcome::CredentialsNeeded(credentials_needed(needed))
+        }
+    }
+}
+
 fn branch(branch: Branch) -> proto::Branch {
     proto::Branch {
         name: branch.name.into_string(),
         commit: branch.commit.to_string(),
+    }
+}
+
+/// The wire has an optional ID on each side where git-ops has one variant
+/// per kind of change.
+fn ref_update(update: RefUpdate) -> proto::RefUpdate {
+    let (old, new) = match update.change {
+        RefChange::Created { new } => (None, Some(new)),
+        RefChange::Moved { old, new } => (Some(old), Some(new)),
+        RefChange::Deleted { old } => (Some(old), None),
+    };
+    proto::RefUpdate {
+        name: update.name.into_string(),
+        old: old.map(|id| id.to_string()),
+        new: new.map(|id| id.to_string()),
     }
 }
 

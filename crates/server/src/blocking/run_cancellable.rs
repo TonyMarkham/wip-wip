@@ -1,4 +1,4 @@
-use crate::{ServerError, ServerResult, cancel_on_drop::CancelOnDrop};
+use crate::{ServerError, ServerResult, blocking::CancelOnDrop};
 
 use std::sync::atomic::{AtomicBool, Ordering};
 

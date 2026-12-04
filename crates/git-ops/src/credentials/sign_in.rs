@@ -76,6 +76,9 @@ impl<'a> SignIn<'a> {
         match self.transport {
             Transport::Https => self.answer_https(first, url, username, allowed),
             Transport::Ssh => self.answer_ssh(first, username, allowed),
+            Transport::Local => Err(git2::Error::from_str(
+                "a local repository asked for credentials, which it never needs",
+            )),
         }
     }
 

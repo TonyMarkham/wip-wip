@@ -12,12 +12,13 @@ message HealthResponse {
 
 // Body of POST /get-branches.
 message GetBranchesRequest {
-  // Address of the repository, over SSH or HTTPS, for example
-  // git@github.com:TonyMarkham/wip-wip.git or https://github.com/TonyMarkham/wip-wip.git
+  // Address of the repository, over SSH or HTTPS or a local path, for
+  // example git@github.com:TonyMarkham/wip-wip.git or
+  // https://github.com/TonyMarkham/wip-wip.git
   string url = 1;
   // The login to sign in to an HTTPS remote with, sent after the server
   // answered CredentialsNeeded. Absent, the server asks git's credential
-  // helper. Refused for an SSH URL. The server neither logs nor keeps it.
+  // helper. Refused for any other URL. The server neither logs nor keeps it.
   optional Login login = 2;
 }
 
@@ -82,6 +83,52 @@ message GetBranchesResponse {
     Branches branches = 1;
     // The remote wants credentials first.
     CredentialsNeeded credentials_needed = 2;
+  }
+}
+
+// Body of POST /fetch.
+message FetchRequest {
+  // Absolute path of the local repository to fetch into. Relative paths are
+  // refused: the server's working folder is not the client's.
+  string repo_path = 1;
+  // Name of that repository's remote to fetch from, for example origin. Its
+  // URL and refspecs come from the repository's config.
+  string remote = 2;
+  // The login to sign in to an HTTPS remote with, as in GetBranchesRequest.
+  // Refused when the remote's URL is not HTTPS.
+  optional Login login = 3;
+}
+
+// One ref a fetch changed. At least one of old and new is set.
+message RefUpdate {
+  // Full ref name, for example refs/remotes/origin/main.
+  string name = 1;
+  // Object the ref pointed at before, as a 40-character hex id. Absent when
+  // the fetch created the ref.
+  optional string old = 2;
+  // Object the ref points at now, as a 40-character hex id. Absent when the
+  // fetch deleted the ref.
+  optional string new = 3;
+}
+
+// What a fetch changed.
+message FetchSummary {
+  // One per changed ref, in the order libgit2 reported them. Empty when the
+  // repository was already up to date.
+  repeated RefUpdate updates = 1;
+}
+
+// Reply to POST /fetch.
+message FetchResponse {
+  // URL of the remote fetched from, as the repository's config names it.
+  // The client names it when asking for a login.
+  string remote_url = 1;
+  // What the fetch did.
+  oneof outcome {
+    // The fetch finished.
+    FetchSummary summary = 2;
+    // The remote wants credentials first.
+    CredentialsNeeded credentials_needed = 3;
   }
 }
 

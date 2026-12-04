@@ -1,4 +1,4 @@
-use crate::command::Command;
+use crate::commands::Command;
 
 use clap::Parser;
 

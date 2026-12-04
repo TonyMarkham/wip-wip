@@ -11,7 +11,8 @@ mod login;
 mod tests;
 
 pub use crate::generated::{
-    Branch, Branches, CredentialsNeeded, ErrorLocation, ErrorResponse, GetBranchesRequest,
-    GetBranchesResponse, HealthResponse, Login, credentials_needed::Reason as CredentialsReason,
+    Branch, Branches, CredentialsNeeded, ErrorLocation, ErrorResponse, FetchRequest, FetchResponse,
+    FetchSummary, GetBranchesRequest, GetBranchesResponse, HealthResponse, Login, RefUpdate,
+    credentials_needed::Reason as CredentialsReason, fetch_response::Outcome as FetchOutcome,
     get_branches_response::Outcome as GetBranchesOutcome,
 };

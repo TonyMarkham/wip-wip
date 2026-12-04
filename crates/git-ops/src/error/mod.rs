@@ -29,6 +29,46 @@ pub enum Error {
         /// Where the error was raised.
         location: ErrorLocation,
     },
+    /// A string is not a valid ref name.
+    #[error("{message} {location}")]
+    InvalidRefName {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+    /// A string is not a valid remote name.
+    #[error("{message} {location}")]
+    InvalidRemoteName {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+    /// A string is not an absolute path to a repository.
+    #[error("{message} {location}")]
+    InvalidRepoPath {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+    /// A local repository could not be opened.
+    #[error("{message} {location}")]
+    OpenRepo {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+    /// A local repository has no remote by that name, or its URL is unreadable.
+    #[error("{message} {location}")]
+    FindRemote {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
     /// libgit2 refused to set up a remote for the URL.
     #[error("{message} {location}")]
     InvalidRemote {
@@ -49,6 +89,14 @@ pub enum Error {
     /// The remote was reached, but its refs could not be read.
     #[error("{message} {location}")]
     ReadRefs {
+        /// What failed.
+        message: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+    /// A fetch failed for a reason other than missing credentials.
+    #[error("{message} {location}")]
+    Fetch {
         /// What failed.
         message: String,
         /// Where the error was raised.
@@ -83,6 +131,46 @@ impl Error {
     }
 
     #[track_caller]
+    pub(crate) fn invalid_ref_name(message: impl Into<String>) -> Self {
+        Self::InvalidRefName {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn invalid_remote_name(message: impl Into<String>) -> Self {
+        Self::InvalidRemoteName {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn invalid_repo_path(message: impl Into<String>) -> Self {
+        Self::InvalidRepoPath {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn open_repo(message: impl Into<String>) -> Self {
+        Self::OpenRepo {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn find_remote(message: impl Into<String>) -> Self {
+        Self::FindRemote {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
     pub(crate) fn invalid_remote(message: impl Into<String>) -> Self {
         Self::InvalidRemote {
             message: message.into(),
@@ -107,6 +195,14 @@ impl Error {
     }
 
     #[track_caller]
+    pub(crate) fn fetch(message: impl Into<String>) -> Self {
+        Self::Fetch {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
     pub(crate) fn cancelled(message: impl Into<String>) -> Self {
         Self::Cancelled {
             message: message.into(),
@@ -123,6 +219,12 @@ impl Error {
             | Self::InvalidRemote { message, .. }
             | Self::Connect { message, .. }
             | Self::ReadRefs { message, .. }
+            | Self::InvalidRefName { message, .. }
+            | Self::InvalidRemoteName { message, .. }
+            | Self::InvalidRepoPath { message, .. }
+            | Self::OpenRepo { message, .. }
+            | Self::FindRemote { message, .. }
+            | Self::Fetch { message, .. }
             | Self::Cancelled { message, .. } => message,
         }
     }
@@ -136,6 +238,12 @@ impl Error {
             | Self::InvalidRemote { location, .. }
             | Self::Connect { location, .. }
             | Self::ReadRefs { location, .. }
+            | Self::InvalidRefName { location, .. }
+            | Self::InvalidRemoteName { location, .. }
+            | Self::InvalidRepoPath { location, .. }
+            | Self::OpenRepo { location, .. }
+            | Self::FindRemote { location, .. }
+            | Self::Fetch { location, .. }
             | Self::Cancelled { location, .. } => *location,
         }
     }

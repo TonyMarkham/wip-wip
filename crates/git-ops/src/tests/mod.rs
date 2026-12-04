@@ -1,8 +1,11 @@
 mod agent_status;
 mod branch_name;
+mod fetch;
 mod git2_message;
 mod login;
+mod names;
 mod object_id;
 mod remote_access;
 mod remote_branches;
+mod repo_pair;
 mod sign_in;

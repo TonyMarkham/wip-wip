@@ -1,6 +1,6 @@
-use crate::proto_convert;
+use crate::routes::proto_convert;
 
-use git_ops::{Branch, CredentialsNeeded, RemoteOutcome};
+use git_ops::{Branch, CredentialsNeeded, FetchSummary, RefChange, RefUpdate, RemoteOutcome};
 
 use std::path::PathBuf;
 
@@ -140,5 +140,64 @@ fn given_each_credentials_case_when_converted_then_the_wire_carries_its_reason_a
         assert_eq!(needed.reason(), expected_reason);
         assert_eq!(needed.ssh_agent.as_deref(), expected_agent);
     }
+    Ok(())
+}
+
+#[test]
+fn given_each_kind_of_ref_change_when_converted_then_the_wire_has_an_id_on_the_matching_sides()
+-> Result<(), Box<dyn std::error::Error>> {
+    // given
+    let main = MAIN_COMMIT.parse()?;
+    let feature = FEATURE_COMMIT.parse()?;
+    let outcome = RemoteOutcome::Done(FetchSummary {
+        updates: vec![
+            RefUpdate {
+                name: "refs/remotes/origin/main".parse()?,
+                change: RefChange::Created { new: main },
+            },
+            RefUpdate {
+                name: "refs/remotes/origin/feature".parse()?,
+                change: RefChange::Moved {
+                    old: main,
+                    new: feature,
+                },
+            },
+            RefUpdate {
+                name: "refs/remotes/origin/gone".parse()?,
+                change: RefChange::Deleted { old: feature },
+            },
+        ],
+    });
+
+    // when
+    let wire = proto_convert::fetch_outcome(outcome);
+
+    // then
+    let proto::FetchOutcome::Summary(summary) = wire else {
+        return Err(format!("expected a summary, got {wire:?}").into());
+    };
+    let updates: Vec<(&str, Option<&str>, Option<&str>)> = summary
+        .updates
+        .iter()
+        .map(|update| {
+            (
+                update.name.as_str(),
+                update.old.as_deref(),
+                update.new.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        updates,
+        [
+            ("refs/remotes/origin/main", None, Some(MAIN_COMMIT)),
+            (
+                "refs/remotes/origin/feature",
+                Some(MAIN_COMMIT),
+                Some(FEATURE_COMMIT)
+            ),
+            ("refs/remotes/origin/gone", Some(FEATURE_COMMIT), None),
+        ]
+    );
     Ok(())
 }

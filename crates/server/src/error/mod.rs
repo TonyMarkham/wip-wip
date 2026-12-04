@@ -116,14 +116,22 @@ impl Error {
         match self {
             Self::InvalidRequest { .. } => StatusCode::BAD_REQUEST,
             Self::Git { source } => match source {
-                // Only raised parsing what a client sent.
-                GitError::InvalidObjectId { .. } | GitError::InvalidBranchName { .. } => {
-                    StatusCode::BAD_REQUEST
-                }
-                // The URL passed the server's checks, but libgit2 refused it.
+                // Raised parsing names, IDs and paths: the ones the server
+                // parses come from the request.
+                GitError::InvalidObjectId { .. }
+                | GitError::InvalidBranchName { .. }
+                | GitError::InvalidRefName { .. }
+                | GitError::InvalidRemoteName { .. }
+                | GitError::InvalidRepoPath { .. } => StatusCode::BAD_REQUEST,
+                // The URL passed the server's checks, or came from the
+                // repository's config, but libgit2 or this server refused it.
                 GitError::InvalidRemote { .. } => StatusCode::BAD_REQUEST,
+                // The request named a repository or remote that isn't there.
+                GitError::OpenRepo { .. } | GitError::FindRemote { .. } => StatusCode::NOT_FOUND,
                 // The remote repository, not this server, failed or refused.
-                GitError::Connect { .. } | GitError::ReadRefs { .. } => StatusCode::BAD_GATEWAY,
+                GitError::Connect { .. } | GitError::ReadRefs { .. } | GitError::Fetch { .. } => {
+                    StatusCode::BAD_GATEWAY
+                }
                 // Raised only once the client has gone, so nobody reads it.
                 GitError::Cancelled { .. } => StatusCode::INTERNAL_SERVER_ERROR,
             },

@@ -1,4 +1,4 @@
-use crate::sign_in_problem::SignInProblem;
+use crate::sign_in::SignInProblem;
 
 use common::{CommonResult, RepoUrl};
 use proto::{CredentialsNeeded, CredentialsReason};

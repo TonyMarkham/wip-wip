@@ -16,6 +16,7 @@ mod error;
 mod ops;
 mod refs;
 mod remote;
+mod repository;
 
 #[cfg(test)]
 mod tests;
@@ -23,7 +24,8 @@ mod tests;
 pub use crate::{
     credentials::{CredentialsNeeded, Login},
     error::{Error as GitError, result::Result as GitResult},
-    ops::remote_branches,
-    refs::{Branch, BranchName, ObjectId},
+    ops::{Detached, FetchSummary, InRepo, Remote},
+    refs::{Branch, BranchName, ObjectId, RefChange, RefName, RefUpdate, RemoteName},
     remote::RemoteOutcome,
+    repository::{Repo, RepoPath},
 };
