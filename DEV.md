@@ -178,6 +178,183 @@ Finding the agent:
 - **Linux / macOS:** the `SSH_AUTH_SOCK` environment variable, which
   the server inherits from the client that started it.
 
+The server copies its environment once, when it starts. If it was
+started before the agent was running, stop it (`pkill wip-wip-server`)
+and the next request starts a fresh one that can see the agent.
+
+### SSH on WSL
+
+WSL is a separate Linux machine as far as SSH is concerned. It has its
+own `~/.ssh`, and it can't see the Windows agent or the Windows
+`known_hosts`. Everything below runs inside WSL, even on a PC that is
+already set up on the Windows side.
+
+**1. Make a key for WSL.** Press Enter to accept the default path, and
+set a passphrase:
+
+```bash
+ssh-keygen -t ed25519 -C "$(whoami)@$(hostname) (WSL)"
+```
+
+**2. Register the public key on GitHub** as an Authentication Key, with
+the GitHub CLI. `gh` needs the `admin:public_key` permission, which a
+plain `gh auth login` doesn't grant; without it `gh ssh-key add` fails
+with "HTTP 404". Each command below prints a one-time code: open
+https://github.com/login/device in a Windows browser and enter it.
+
+Check whether `gh` is installed and signed in inside WSL:
+
+```bash
+gh auth status
+```
+
+If `gh` isn't installed:
+
+```bash
+sudo apt install gh
+```
+
+If it isn't signed in, sign in with the permission:
+
+```bash
+gh auth login -h github.com -s admin:public_key
+```
+
+If it is already signed in, add the permission:
+
+```bash
+gh auth refresh -h github.com -s admin:public_key
+```
+
+Then add the key:
+
+```bash
+gh ssh-key add ~/.ssh/id_ed25519.pub --type authentication --title "$(hostname) WSL"
+```
+
+Or print it and paste it into GitHub under
+**Settings → SSH and GPG keys → New SSH key**:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+**3. Run an agent that survives new shells.** `keychain` starts one
+agent and reuses it in every later shell:
+
+```bash
+sudo apt install keychain
+```
+
+```bash
+echo 'eval "$(keychain --eval --quiet id_ed25519)"' >> ~/.bashrc
+```
+
+```bash
+source ~/.bashrc
+```
+
+The first shell asks for the key's passphrase once. Check the key is
+loaded:
+
+```bash
+ssh-add -l
+```
+
+**4. Trust GitHub's host key.** Compare the fingerprint it shows with
+the ones on GitHub's "GitHub's SSH key fingerprints" docs page before
+answering `yes`. It should end with "Hi <user>! You've successfully
+authenticated":
+
+```bash
+ssh -T git@github.com
+```
+
+Without this the server answers 502 with "invalid or unknown remote ssh
+hostkey". Check the entry is there:
+
+```bash
+ssh-keygen -F github.com
+```
+
+**5. Restart the server from a shell that can see the agent:**
+
+```bash
+pkill wip-wip-server
+```
+
+```bash
+./target/release/client git git@github.com:TonyMarkham/wip-wip.git
+```
+
+### Troubleshooting SSH
+
+`ssh -T git@github.com` working does **not** mean the server can sign
+in. `ssh` reads `~/.ssh/id_ed25519` from disk; the server never reads
+key files and only asks the agent named in its own `SSH_AUTH_SOCK`.
+
+**"invalid or unknown remote ssh hostkey"**: `github.com` isn't in
+`~/.ssh/known_hosts`. Check, then add it (step 4):
+
+```bash
+ssh-keygen -F github.com
+```
+
+```bash
+ssh -T git@github.com
+```
+
+The server reads `known_hosts` on every request, so no restart is
+needed.
+
+**"the remote refused every key the SSH agent offered"**: the server
+reached no agent, or an agent with no keys, or a key GitHub doesn't
+know. Check the shell's agent:
+
+```bash
+ssh-add -l
+```
+
+- "Could not open a connection to your authentication agent": no agent
+  is running in this shell. Start one and load the key (step 3 makes
+  this permanent):
+
+  ```bash
+  eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
+  ```
+
+- "The agent has no identities": an agent is running but empty. Load the
+  key:
+
+  ```bash
+  ssh-add ~/.ssh/id_ed25519
+  ```
+
+- It lists the key: check GitHub knows it. The fingerprint must appear
+  in this list:
+
+  ```bash
+  gh ssh-key list
+  ```
+
+Then check the running server can see the same agent. It prints
+nothing when the server was started without one:
+
+```bash
+tr '\0' '\n' < /proc/$(pgrep wip-wip-server)/environ | grep SSH_AUTH_SOCK
+```
+
+If it prints nothing or a different path from `echo $SSH_AUTH_SOCK`,
+restart the server from this shell:
+
+```bash
+pkill wip-wip-server
+```
+
+```bash
+./target/release/client git git@github.com:TonyMarkham/wip-wip.git
+```
+
 ## HTTPS setup for `get-branches`
 
 A public repository needs no setup. For a private one, libgit2 asks after
@@ -189,8 +366,33 @@ the system, global or XDG git config).
   Credential Manager), which keeps the login in Windows Credential Manager
   as `git:https://github.com`. `gh auth logout` doesn't remove it;
   `git credential-manager github logout <user>` does.
-- **Linux / macOS / WSL:** configure a helper, for example Git Credential
+- **Linux / macOS:** configure a helper, for example Git Credential
   Manager, `osxkeychain`, or `gh auth setup-git`.
+
+### HTTPS on WSL
+
+WSL can use the Windows Git Credential Manager, so it shares the
+Windows login and needs no second one:
+
+```bash
+git config --global credential.helper "/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"
+```
+
+Check it reaches the saved login. This lists the branches without asking
+for a password:
+
+```bash
+git ls-remote --heads https://github.com/TonyMarkham/wip-wip.git
+```
+
+Then through the server:
+
+```bash
+./target/release/client git https://github.com/TonyMarkham/wip-wip.git
+```
+
+The server reads the git config on every request, so it needs no restart
+after the helper is set.
 
 If the helper has no saved login it may open a sign-in window, and the
 request waits for it: libgit2 can't cancel a helper that is running. Run
