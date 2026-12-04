@@ -6,8 +6,6 @@ license               = { workspace = true }
 repository            = { workspace = true }
 
 [dependencies]
-axum                  = { workspace = true }
-clap                  = { workspace = true }
 error-location        = { workspace = true }
 interprocess          = { workspace = true }
 thiserror             = { workspace = true }

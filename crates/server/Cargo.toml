@@ -7,13 +7,20 @@ repository            = { workspace = true }
 
 [dependencies]
 axum                  = { workspace = true }
-clap                  = { workspace = true }
+axum-extra            = { workspace = true }
+axum-interprocess     = { workspace = true }
 common                = { workspace = true }
 error-location        = { workspace = true }
-interprocess          = { workspace = true }
+git2                  = { workspace = true }
+proto                 = { workspace = true }
 thiserror             = { workspace = true }
+tokio                 = { workspace = true }
+tracing               = { workspace = true }
+tracing-subscriber    = { workspace = true }
 
 [dev-dependencies]
+http-body-util        = { workspace = true }
+prost                 = { workspace = true }
 
 [lints]
 workspace             = true

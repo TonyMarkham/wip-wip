@@ -1,0 +1,158 @@
+pub(crate) mod result;
+
+use proto::ErrorResponse;
+
+use axum::{
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use axum_extra::protobuf::Protobuf;
+use error_location::ErrorLocation;
+use std::panic::Location;
+
+/// Errors raised by the server. Each records where it was raised.
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum Error {
+    /// The single-server lock could not be taken.
+    #[error("{message} {location}")]
+    Lock {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// The tokio runtime could not be started.
+    #[error("{message} {location}")]
+    Runtime {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// The local socket could not be bound.
+    #[error("{message} {location}")]
+    Bind {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// Serving HTTP stopped with an error.
+    #[error("{message} {location}")]
+    Serve {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// The client's request was not valid.
+    #[error("{message} {location}")]
+    InvalidRequest {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// git2 failed to talk to the remote repository.
+    #[error("{message} {location}")]
+    Git {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// A blocking task stopped before it finished.
+    #[error("{message} {location}")]
+    Task {
+        message: String,
+        location: ErrorLocation,
+    },
+}
+
+impl Error {
+    #[track_caller]
+    pub(crate) fn lock(message: impl Into<String>) -> Self {
+        Self::Lock {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn runtime(message: impl Into<String>) -> Self {
+        Self::Runtime {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn bind(message: impl Into<String>) -> Self {
+        Self::Bind {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn serve(message: impl Into<String>) -> Self {
+        Self::Serve {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn invalid_request(message: impl Into<String>) -> Self {
+        Self::InvalidRequest {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn git(message: impl Into<String>) -> Self {
+        Self::Git {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn task(message: impl Into<String>) -> Self {
+        Self::Task {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// HTTP status the client gets for this error.
+    fn status(&self) -> StatusCode {
+        match self {
+            Self::InvalidRequest { .. } => StatusCode::BAD_REQUEST,
+            // The remote repository, not this server, failed or refused.
+            Self::Git { .. } => StatusCode::BAD_GATEWAY,
+            Self::Lock { .. }
+            | Self::Runtime { .. }
+            | Self::Bind { .. }
+            | Self::Serve { .. }
+            | Self::Task { .. } => StatusCode::INTERNAL_SERVER_ERROR,
+        }
+    }
+
+    fn into_parts(self) -> (String, ErrorLocation) {
+        match self {
+            Self::Lock { message, location }
+            | Self::Runtime { message, location }
+            | Self::Bind { message, location }
+            | Self::Serve { message, location }
+            | Self::InvalidRequest { message, location }
+            | Self::Git { message, location }
+            | Self::Task { message, location } => (message, location),
+        }
+    }
+}
+
+/// A failed request answers with the error's status and an `ErrorResponse`
+/// carrying the message and where the server raised it. The error is logged
+/// here, once.
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        tracing::error!(error = %self, "request failed");
+        let status = self.status();
+        let (message, location) = self.into_parts();
+        let body = ErrorResponse {
+            message,
+            location: Some(location.into()),
+        };
+        (status, Protobuf(body)).into_response()
+    }
+}

@@ -1,0 +1,24 @@
+# cargo-about configuration: `just notices` turns about.hbs into
+# THIRD-PARTY-NOTICES.md. The accepted list matches deny.toml (MIT,
+# Apache-2.0, and the exceptions the owner approved on 2026-12-03).
+
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-3-Clause",
+    "0BSD",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+# Every platform wip-wip ships on, so platform-only crates are included.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+]
+
+# Build scripts and tests are not shipped in the binaries.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

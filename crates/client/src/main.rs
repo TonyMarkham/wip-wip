@@ -1,66 +1,44 @@
-use interprocess::local_socket::{Stream, prelude::*};
-use std::{
-    io::{self, BufRead, BufReader, Write},
-    process::{Command, Stdio},
-    time::{Duration, Instant},
-};
+//! wip-wip client: sends one request to the user's wip-wip server, starting
+//! the server first when none is running.
+//!
+//! ```text
+//! client health
+//! client git git@github.com:TonyMarkham/wip-wip.git
+//! ```
 
-fn main() -> io::Result<()> {
-    match std::env::args().nth(1).as_deref() {
-        Some("status") => status(),
-        _ => hello(),
-    }
-}
+mod cli;
+mod command;
+mod error;
+mod server_connection;
 
-/// Prints where the files live and whether a server is answering.
-/// Never starts a server.
-fn status() -> io::Result<()> {
-    println!("state folder: {}", common::state_dir()?.display());
-    match Stream::connect(common::socket_name()?) {
-        Ok(conn) => {
-            let mut conn = BufReader::new(conn);
-            conn.get_mut().write_all(b"status\n")?;
-            let mut reply = String::new();
-            conn.read_line(&mut reply)?;
-            print!("server: running, {reply}");
-        }
-        Err(_) => println!("server: not running"),
-    }
-    Ok(())
-}
+pub(crate) use crate::error::{Error as ClientError, result::Result as ClientResult};
 
-fn hello() -> io::Result<()> {
-    let mut conn = BufReader::new(connect_or_spawn()?);
-    conn.get_mut().write_all(b"hello\n")?;
-    let mut reply = String::new();
-    conn.read_line(&mut reply)?;
-    print!("{reply}");
-    Ok(())
-}
+use crate::cli::Cli;
 
-fn connect_or_spawn() -> io::Result<Stream> {
-    match Stream::connect(common::socket_name()?) {
-        Ok(conn) => return Ok(conn),
-        // A server is there but refuses us (for example, one running as admin).
-        // Starting another one won't help.
-        Err(e) if e.kind() == io::ErrorKind::PermissionDenied => return Err(e),
-        Err(_) => {}
-    }
+use clap::Parser as _;
+use std::process::ExitCode;
+use tracing_subscriber::EnvFilter;
 
-    let exe = std::env::current_exe()?
-        .with_file_name(format!("wip-wip-server{}", std::env::consts::EXE_SUFFIX));
-    let mut cmd = Command::new(exe);
-    cmd.stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    common::spawn_detached(&mut cmd)?;
-
-    let deadline = Instant::now() + Duration::from_secs(5);
-    loop {
-        match Stream::connect(common::socket_name()?) {
-            Ok(conn) => return Ok(conn),
-            Err(e) if Instant::now() >= deadline => return Err(e),
-            Err(_) => std::thread::sleep(Duration::from_millis(50)),
+fn main() -> ExitCode {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .init();
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
         }
     }
+}
+
+fn run() -> ClientResult<()> {
+    let cli = Cli::parse();
+    // One request at a time, so one thread is enough.
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| ClientError::runtime(format!("failed to start the tokio runtime: {e}")))?
+        .block_on(cli.command.execute())
 }

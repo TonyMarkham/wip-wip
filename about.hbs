@@ -1,0 +1,32 @@
+# Third-party notices
+
+The wip-wip binaries include the open-source software listed below.
+
+This file is generated: run `just notices`. The Rust crates come from
+cargo-about (`about.toml`, `about.hbs`). The C libraries that git2
+compiles into the server follow at the end, from `licenses/`.
+
+## Overview
+
+{{#each overview}}
+- [{{{name}}}](#{{id}}) ({{count}})
+{{/each}}
+
+## Rust crates
+
+{{#each licenses}}
+<a id="{{id}}"></a>
+
+### {{{name}}}
+
+Used by:
+
+{{#each used_by}}
+- [{{crate.name}} {{crate.version}}]({{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}})
+{{/each}}
+
+```text
+{{{text}}}
+```
+
+{{/each}}

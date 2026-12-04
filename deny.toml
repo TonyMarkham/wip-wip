@@ -1,0 +1,114 @@
+# Licence policy, checked with `cargo deny check licenses`.
+#
+# Rule: dependencies are MIT or Apache-2.0. Anything else needs the
+# owner's approval, and is listed below per crate with the reason, so a
+# new crate under another licence fails the check instead of slipping in.
+#
+# cargo-deny only sees Rust crate metadata. The C libraries git2 compiles
+# in (libgit2, libssh2 and what they bundle) are approved and documented
+# in DEV.md, and their licence texts are in licenses/.
+
+[graph]
+all-features          = false
+
+[licenses]
+allow                 = ["MIT", "Apache-2.0"]
+confidence-threshold  = 0.93
+
+# Approved 2026-12-03. MIT AND BSD-3-Clause: axum's router.
+[[licenses.exceptions]]
+crate                 = "matchit"
+allow                 = ["BSD-3-Clause"]
+
+# Approved 2026-12-03. 0BSD: interprocess's own dependencies.
+[[licenses.exceptions]]
+crate                 = "recvmsg"
+allow                 = ["0BSD"]
+
+[[licenses.exceptions]]
+crate                 = "doctest-file"
+allow                 = ["0BSD"]
+
+# Approved 2026-12-03. Zlib: prost-build -> petgraph -> hashbrown.
+# Build-time only.
+[[licenses.exceptions]]
+crate                 = "foldhash"
+allow                 = ["Zlib"]
+
+# Approved 2026-12-03. Unicode-3.0: unicode-ident (every derive macro,
+# build-time only) and the ICU4X crates git2 -> url -> idna pulls in.
+[[licenses.exceptions]]
+crate                 = "unicode-ident"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_collections"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_locale_core"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_normalizer"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_normalizer_data"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_properties"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_properties_data"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "icu_provider"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "litemap"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "potential_utf"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "tinystr"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "writeable"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "yoke"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "yoke-derive"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "zerofrom"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "zerofrom-derive"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "zerotrie"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "zerovec"
+allow                 = ["Unicode-3.0"]
+
+[[licenses.exceptions]]
+crate                 = "zerovec-derive"
+allow                 = ["Unicode-3.0"]

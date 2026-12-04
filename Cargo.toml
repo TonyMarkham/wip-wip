@@ -1,6 +1,9 @@
 [workspace]
 members               = [
-    "crates/client", "crates/common",
+    "crates/axum-interprocess",
+    "crates/client",
+    "crates/common",
+    "crates/proto",
     "crates/server",
 ]
 resolver              = "3"
@@ -13,14 +16,28 @@ repository            = "https://github.com/TonyMarkham/wip-wip"
 
 [workspace.dependencies]
 axum                  = { version = "0.8.9" }
-clap                  = { version = "4.6.10" }
+axum-extra            = { version = "0.12.6", features = ["protobuf"] }
+bytes                 = { version = "1.12.2" }
+clap                  = { version = "4.6.10", features = ["derive"] }
 error-location        = { version = "0.1.0" }
-interprocess          = { version = "2.4.11" }
+git2                  = { version = "0.21.0", features = ["ssh"] }
+http-body-util        = { version = "0.1.5" }
+hyper                 = { version = "1.13.0", features = ["client", "http1"] }
+hyper-util            = { version = "0.1.21", features = ["tokio"] }
+interprocess          = { version = "2.4.11", features = ["tokio"] }
 libc                  = { version = "0.2.191" }
+prost                 = { version = "0.14.6" }
+prost-build           = { version = "0.14.6" }
+protox                = { version = "0.10.0" }
 thiserror             = { version = "2.0.21" }
+tokio                 = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time"] }
+tracing               = { version = "0.1.44" }
+tracing-subscriber    = { version = "0.3.23", features = ["env-filter"] }
 widestring            = { version = "1.2.1" }
 
+axum-interprocess     = { path = "crates/axum-interprocess" }
 common                = { path = "crates/common" }
+proto                 = { path = "crates/proto" }
 
 [workspace.lints.clippy]
 unwrap_used           = "deny"

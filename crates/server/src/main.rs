@@ -1,46 +1,58 @@
-use interprocess::local_socket::{Stream, prelude::*};
-use std::{
-    fs::OpenOptions,
-    io::{self, BufRead, BufReader, Write},
-};
+//! wip-wip-server: one per user, started by the client when none is
+//! running. Serves HTTP through axum over the user's local socket (a named
+//! pipe on Windows, a Unix domain socket on Linux and macOS).
 
-const LOCK_FILE_NAME: &str = "server.lock";
+mod cancel_on_drop;
+mod error;
+mod get_branches;
+mod health;
+mod remote_branches;
+mod router;
+mod server_lock;
 
-fn main() -> io::Result<()> {
-    // Held for the server's whole life. The OS drops it if the process dies
-    // (LockFileEx on Windows, flock on Unix), so a crash never leaves it stuck.
-    // Not truncating: another process may hold this file locked.
-    let lock = OpenOptions::new()
-        .create(true)
-        .write(true)
-        .truncate(false)
-        .open(common::state_dir()?.join(LOCK_FILE_NAME))?;
-    if lock.try_lock().is_err() {
-        return Ok(()); // another server already owns this user's socket
-    }
+#[cfg(test)]
+mod tests;
 
-    let listener = common::bind_listener()?;
-    for conn in listener.incoming() {
-        match conn {
-            Ok(conn) => {
-                std::thread::spawn(move || handle(conn));
-            }
-            Err(e) => eprintln!("accept failed: {e}"),
+pub(crate) use crate::error::{Error as ServerError, result::Result as ServerResult};
+
+use crate::{router::router, server_lock::ServerLock};
+
+use axum_interprocess::LocalSocketListener;
+
+use std::process::ExitCode;
+use tracing_subscriber::EnvFilter;
+
+fn main() -> ExitCode {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .with_writer(std::io::stderr)
+        .init();
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
         }
     }
-    drop(lock);
-    Ok(())
 }
 
-/// Echoes each line back, tagged with the server's process ID.
-fn handle(conn: Stream) {
-    let mut conn = BufReader::new(conn);
-    let mut line = String::new();
-    while matches!(conn.read_line(&mut line), Ok(n) if n > 0) {
-        let reply = format!("server pid {} got: {line}", std::process::id());
-        if conn.get_mut().write_all(reply.as_bytes()).is_err() {
-            break;
-        }
-        line.clear();
-    }
+fn run() -> ServerResult<()> {
+    // Held for the server's whole life.
+    let Some(_lock) = ServerLock::acquire()? else {
+        tracing::info!("another server already owns this user's socket");
+        return Ok(());
+    };
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| ServerError::runtime(format!("failed to start the tokio runtime: {e}")))?
+        .block_on(serve())
+}
+
+async fn serve() -> ServerResult<()> {
+    let listener = common::bind_listener()
+        .map_err(|e| ServerError::bind(format!("failed to bind the local socket: {e}")))?;
+    axum::serve(LocalSocketListener::from(listener), router())
+        .await
+        .map_err(|e| ServerError::serve(format!("serving http over the local socket failed: {e}")))
 }

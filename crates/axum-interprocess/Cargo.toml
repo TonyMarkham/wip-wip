@@ -1,0 +1,24 @@
+[package]
+name                  = "axum-interprocess"
+version               = { workspace = true }
+edition               = { workspace = true }
+license               = { workspace = true }
+repository            = { workspace = true }
+
+[dependencies]
+axum                  = { workspace = true }
+bytes                 = { workspace = true }
+error-location        = { workspace = true }
+http-body-util        = { workspace = true }
+hyper                 = { workspace = true }
+hyper-util            = { workspace = true }
+interprocess          = { workspace = true }
+thiserror             = { workspace = true }
+tokio                 = { workspace = true }
+tracing               = { workspace = true }
+
+[dev-dependencies]
+tokio                 = { workspace = true }
+
+[lints]
+workspace             = true

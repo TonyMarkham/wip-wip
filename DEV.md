@@ -5,31 +5,33 @@
 Every version and feature is declared once, in `[workspace.dependencies]`
 in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 
-**Status:** *in use* means the dependency is declared in the workspace
-today. *planned* means it is part of the `get-branches` / `health` work
-and is not added yet.
-
 ### Rust crates
 
-| Crate | Version | Features | Licence | Used by | Purpose | Status |
-|---|---|---|---|---|---|---|
-| `axum` | 0.8.9 | default | MIT | server | HTTP routes (`GET /health`, `POST /get-branches`) | in use (declared, not yet used in code) |
-| `axum-extra` | 0.12.6 | `protobuf` | MIT | server | `Protobuf<T>` request/response type | planned |
-| `hyper` | 1.13.0 | `client`, `http1` | MIT | client, axum-interprocess | client side of HTTP over the pipe/socket | planned |
-| `hyper-util` | 0.1.21 | `tokio` | MIT | client, axum-interprocess | `TokioIo` adapter between tokio IO and hyper | planned |
-| `tokio` | 1.54.1 | runtime + macros | MIT | server, client, axum-interprocess | async runtime | planned |
-| `interprocess` | 2.4.11 | `tokio` (planned) | 0BSD OR Apache-2.0 | common, server, client, axum-interprocess | named pipe (Windows) / Unix domain socket (Linux, macOS) | in use |
-| `git2` | 0.21.0 | `ssh` | MIT OR Apache-2.0 | server | lists a remote's branches over SSH | planned |
-| `prost` | 0.14.6 | default | Apache-2.0 | proto, server, client | protobuf encode/decode | planned |
-| `prost-build` | 0.14.6 | — | Apache-2.0 | proto (build-dependency) | generates Rust types from the `.proto` | planned |
-| `protox` | 0.10.0 | — | MIT OR Apache-2.0 | proto (build-dependency) | pure-Rust protobuf compiler, so no `protoc` install is needed | planned |
-| `tracing` | 0.1.44 | — | MIT | all crates | logging facade | planned |
-| `tracing-subscriber` | 0.3.23 | `env-filter` | MIT | server, client (binaries only) | log output, filtered by `RUST_LOG` | planned |
-| `thiserror` | 2.0.21 | — | MIT OR Apache-2.0 | all crates | per-crate error enums | in use (declared, not yet used in code) |
-| `error-location` | 0.1.0 | — | MIT | all crates | `ErrorLocation` carried by every error variant | in use (declared, not yet used in code) |
-| `clap` | 4.6.10 | — | MIT OR Apache-2.0 | client, server | argument parsing | in use (declared, not yet used in code) |
-| `libc` | 0.2.191 | — | MIT OR Apache-2.0 | common (Unix) | `setsid` for detaching the server | in use |
-| `widestring` | 1.2.1 | — | MIT OR Apache-2.0 | common (Windows) | UTF-16 SDDL string for the pipe's security descriptor | in use |
+| Crate | Version | Features | Licence | Used by | Purpose |
+|---|---|---|---|---|---|
+| `axum` | 0.8.9 | default | MIT | server, axum-interprocess | HTTP routes (`GET /health`, `POST /get-branches`) and the `Listener` trait |
+| `axum-extra` | 0.12.6 | `protobuf` | MIT | server | `Protobuf<T>` request/response type |
+| `bytes` | 1.12.2 | — | MIT | client, axum-interprocess | request and response bodies |
+| `http-body-util` | 0.1.5 | — | MIT | client, axum-interprocess, server (tests) | `Full` request bodies, collecting response bodies |
+| `hyper` | 1.13.0 | `client`, `http1` | MIT | client, axum-interprocess | client side of HTTP over the pipe/socket |
+| `hyper-util` | 0.1.21 | `tokio` | MIT | axum-interprocess | `TokioIo` adapter between tokio IO and hyper |
+| `tokio` | 1.54.1 | `macros`, `rt-multi-thread`, `time` | MIT | server, client, axum-interprocess | async runtime |
+| `interprocess` | 2.4.11 | `tokio` | 0BSD OR Apache-2.0 | common, client, axum-interprocess | named pipe (Windows) / Unix domain socket (Linux, macOS) |
+| `git2` | 0.21.0 | `ssh` | MIT OR Apache-2.0 | server | lists a remote's branches over SSH |
+| `prost` | 0.14.6 | default | Apache-2.0 | proto, client, server (tests) | protobuf encode/decode |
+| `prost-build` | 0.14.6 | — | Apache-2.0 | proto (build-dependency) | generates Rust types from the `.proto` |
+| `protox` | 0.10.0 | — | MIT OR Apache-2.0 | proto (build-dependency) | pure-Rust protobuf compiler, so no `protoc` install is needed |
+| `tracing` | 0.1.44 | — | MIT | server, client, axum-interprocess | logging facade |
+| `tracing-subscriber` | 0.3.23 | `env-filter` | MIT | server, client (binaries only) | log output to stderr, filtered by `RUST_LOG` |
+| `thiserror` | 2.0.21 | — | MIT OR Apache-2.0 | every crate but proto | per-crate error enums |
+| `error-location` | 0.1.0 | — | MIT | every crate | `ErrorLocation` carried by every error variant |
+| `clap` | 4.6.10 | `derive` | MIT OR Apache-2.0 | client | `client health`, `client git <url>` |
+| `libc` | 0.2.191 | — | MIT OR Apache-2.0 | common (Unix) | `setsid` for detaching the server |
+| `widestring` | 1.2.1 | — | MIT OR Apache-2.0 | common (Windows) | UTF-16 SDDL string for the pipe's security descriptor |
+
+Declarations removed because nothing used them (cargo warned about
+each): `axum` and `clap` from `common`, `clap` and `interprocess` from
+`server`, `axum` from `client`.
 
 Notes:
 
@@ -66,6 +68,16 @@ documentation is shipped with the binaries):
 - libgit2 (GPLv2 with linking exception) and its bundled zlib, PCRE2,
   sljit and winhttp definition files
 - libssh2 (BSD-3-Clause)
+- Rust crates, each listed by name in `deny.toml`:
+  - Unicode-3.0: `unicode-ident` (every derive macro, build-time only)
+    and the ICU4X crates (`icu_*`, `zerovec`, `yoke`, `litemap`,
+    `tinystr`, `writeable`, …) that git2 pulls in through `url` and `idna`
+  - BSD-3-Clause: `matchit`, axum's router
+  - 0BSD: `recvmsg` and `doctest-file`, interprocess's dependencies
+  - Zlib: `foldhash`, through prost-build (build-time only)
+
+A new crate under any other licence fails `just deny` until it is
+approved and added to `deny.toml`.
 
 `interprocess` is dual-licensed 0BSD OR Apache-2.0. It is used under
 Apache-2.0, so it needs no exception.
@@ -93,15 +105,27 @@ cargo install --locked cargo-deny
 Without it, `cargo install` builds the crate, installs nothing, and
 only prints a warning.
 
-Planned files:
+Files:
 
-- `about.toml` + template: `cargo-about` configuration. The libgit2 and
-  libssh2 `COPYING` texts are appended, because `cargo-about` can't see
-  bundled C code.
-- `THIRD-PARTY-NOTICES.md`: generated, never edited by hand, shipped
-  with every binary.
-- `deny.toml`: allows MIT and Apache-2.0 plus the approved exceptions
-  above, each with its reason.
+| File | What it is |
+|---|---|
+| `deny.toml` | allows MIT and Apache-2.0, plus each approved exception by crate name, with its reason |
+| `about.toml` | cargo-about's accepted licences and target platforms; skips build and dev dependencies, which aren't shipped |
+| `about.hbs` | Markdown template for the Rust crate part of the notices |
+| `licenses/libgit2.md`, `licenses/libssh2.md` | the C libraries' `COPYING` texts, taken from `libgit2-sys` 0.18.8 and `libssh2-sys` 0.3.4. cargo-about can't see bundled C code, so these are kept by hand. Update them when those crates are upgraded |
+| `THIRD-PARTY-NOTICES.md` | generated, never edited by hand, shipped with every binary |
+
+Commands:
+
+```powershell
+just deny
+```
+
+```powershell
+just notices
+```
+
+Run `just notices` after any dependency change, and commit the result.
 
 ## Build prerequisites
 
@@ -111,6 +135,10 @@ Planned files:
 - Linux and macOS: OpenSSL development files (for example `libssl-dev` +
   `pkg-config`) for libssh2.
 - No `protoc` install is needed: `protox` compiles the `.proto` files.
+
+`just check-cross` can't check the server from Windows: git2's build
+scripts compile C code (zlib, OpenSSL, libgit2) for the target, which
+needs that platform's C toolchain. Every other crate cross-checks.
 
 ## SSH setup for `get-branches`
 

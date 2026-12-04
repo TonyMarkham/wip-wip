@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package wipwip;
+
+// Reply to GET /health.
+message HealthResponse {
+  // Process ID of the server that answered.
+  uint32 pid = 1;
+  // Something the server wants to report. Absent when there is nothing to say.
+  optional string message = 2;
+}
+
+// Body of POST /get-branches.
+message GetBranchesRequest {
+  // SSH address of the repository, for example git@github.com:TonyMarkham/wip-wip.git
+  string url = 1;
+}
+
+// One branch the remote repository has.
+message Branch {
+  // Branch name without the refs/heads/ prefix, for example main.
+  string name = 1;
+  // Commit the branch points to, as a 40-character hex id.
+  string commit = 2;
+}
+
+// Reply to POST /get-branches.
+message GetBranchesResponse {
+  // Every branch the remote has right now.
+  repeated Branch branches = 1;
+}
+
+// Where in the server's source an error was raised.
+message ErrorLocation {
+  // Source file, relative to the workspace.
+  string file = 1;
+  // Line in that file, starting at 1.
+  uint32 line = 2;
+  // Column on that line, starting at 1.
+  uint32 column = 3;
+}
+
+// Body of every reply whose HTTP status is not a success.
+message ErrorResponse {
+  // What went wrong.
+  string message = 1;
+  // Where the server raised the error.
+  ErrorLocation location = 2;
+}
