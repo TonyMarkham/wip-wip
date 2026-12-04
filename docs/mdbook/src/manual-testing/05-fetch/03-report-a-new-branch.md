@@ -1,0 +1,96 @@
+# 3. Report A New Branch
+
+> [!PURPOSE]
+>
+> After a new branch is pushed, a fetch prints `(none)` for its old side, its commit, and `refs/remotes/origin/new-branch`.
+
+> [!SETUP]
+>
+> [02. Local Repos](../common/setup/02-local-repos.md)
+
+### 1. Start the server with a fetch into the clone
+
+> [!WHY]
+>
+> Later steps read the client's output, which works only once a server is running: a server started by a client whose output is read keeps that output open, and the command never ends.
+>
+> Nothing has been pushed since the setup made the clone, so the fetch changes nothing.
+
+> [!IMPORTANT]
+>
+> Run in: your own console.
+
+```powershell shell-windows
+.\target\debug\client.exe fetch "$env:TEMP\wip-wip-test\clone"
+```
+
+```text expected-result
+already up to date
+```
+
+### 2. Push a new branch from the second clone
+
+> [!WHY]
+>
+> The bare repository must gain a branch the clone has never seen.
+
+> [!IMPORTANT]
+>
+> Run in: your own console.
+
+```powershell shell-windows
+git -C "$env:TEMP\wip-wip-test\work" push --quiet origin main:refs/heads/new-branch
+```
+
+```text expected-result
+```
+
+### 3. Record the new branch's commit
+
+> [!WHY]
+>
+> This is the commit the fetch must report for the new branch.
+>
+> `$new` keeps it, so step 4 can show it as `NEW`.
+
+> [!IMPORTANT]
+>
+> Run in: your own console.
+
+```powershell shell-windows
+($new = git -C "$env:TEMP\wip-wip-test\origin.git" rev-parse refs/heads/new-branch) -match '^[0-9a-f]{40}$'
+```
+
+```text expected-result
+True
+```
+
+### 4. Fetch into the clone
+
+> [!WHY]
+>
+> The branch is new, so its remote-tracking ref had no commit before the fetch.
+
+> [!NOTE]
+>
+> The `-replace` part shows the branch's commit ID as `NEW`, and any other ID unchanged.
+
+> [!IMPORTANT]
+>
+> Run in: your own console.
+
+```powershell shell-windows
+(.\target\debug\client.exe fetch "$env:TEMP\wip-wip-test\clone") -replace $new, 'NEW'
+```
+
+```text expected-result
+(none) NEW refs/remotes/origin/new-branch
+```
+
+> [!TEARDOWN]
+>
+> [04. Local Repos](../common/teardown/04-local-repos.md)
+
+> [!NEXT]
+>
+> [4. Leave A Deleted Branch In Place](04-leave-a-deleted-branch-in-place.md)
