@@ -1,12 +1,11 @@
-use crate::{
-    ServerError, ServerResult, cancel_on_drop::CancelOnDrop, remote_branches::remote_branches,
-};
+use crate::{ServerError, ServerResult, proto_convert, run_cancellable::run_cancellable};
 
 use common::{RepoUrl, Transport};
+use git_ops::remote_branches;
 use proto::{GetBranchesRequest, GetBranchesResponse};
 
 use axum_extra::protobuf::{Protobuf, ProtobufRejection};
-use std::sync::atomic::Ordering;
+use tracing::Instrument as _;
 
 /// `POST /get-branches`: the branches the repository at the requested URL
 /// has right now, read over SSH or HTTPS as the URL's form says. When the
@@ -27,7 +26,7 @@ pub(crate) async fn get_branches(
         .url
         .parse()
         .map_err(|e| ServerError::invalid_request(format!("{e}")))?;
-    let login = request.login;
+    let login = request.login.map(proto_convert::login);
     match url.transport() {
         Transport::Https => {}
         Transport::Ssh if login.is_none() => {}
@@ -37,21 +36,13 @@ pub(crate) async fn get_branches(
             )));
         }
     }
-    // Dropped with this handler's future if the client goes away, which
-    // tells the git work to stop at its next callback.
-    let cancel = CancelOnDrop::new();
-    let cancelled = cancel.flag();
-    // git2 blocks until the remote answers, so it runs off the async threads.
-    let outcome = tokio::task::spawn_blocking(move || {
-        let outcome = remote_branches(&url, login.as_ref(), &cancelled);
-        if cancelled.load(Ordering::Relaxed) {
-            tracing::info!(%url, "the client went away before the git work finished, so its result is dropped");
-        }
-        outcome
-    })
-    .await
-        .map_err(|e| ServerError::task(format!("the git task stopped before finishing: {e}")))??;
+    let span = tracing::info_span!("get_branches", %url);
+    let outcome =
+        run_cancellable(move |cancelled| remote_branches(&url, login.as_ref(), cancelled))
+            .instrument(span)
+            .await?
+            .map_err(ServerError::git)?;
     Ok(Protobuf(GetBranchesResponse {
-        outcome: Some(outcome),
+        outcome: Some(proto_convert::get_branches_outcome(outcome)),
     }))
 }

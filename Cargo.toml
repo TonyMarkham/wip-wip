@@ -3,6 +3,7 @@ members               = [
     "crates/axum-interprocess",
     "crates/client",
     "crates/common",
+    "crates/git-ops",
     "crates/proto",
     "crates/server",
 ]
@@ -38,6 +39,7 @@ widestring            = { version = "1.2.1" }
 
 axum-interprocess     = { path = "crates/axum-interprocess" }
 common                = { path = "crates/common" }
+git-ops               = { path = "crates/git-ops" }
 proto                 = { path = "crates/proto" }
 
 [workspace.lints.clippy]

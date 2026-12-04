@@ -1,4 +1,4 @@
-use crate::agent::AgentStatus;
+use crate::credentials::agent::AgentStatus;
 
 use std::{
     io,
@@ -13,45 +13,41 @@ const AUTH_SOCK_VARIABLE: &str = "SSH_AUTH_SOCK";
 #[cfg(windows)]
 const WINDOWS_AGENT_PIPE: &str = r"\\.\pipe\openssh-ssh-agent";
 
-/// Where the server looks for the SSH agent: the same place libssh2 looks
-/// when it signs in.
+/// Where the SSH agent should be: the same place libssh2 looks when it
+/// signs in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct SshAgent {
-    /// `None` when there is nowhere to look (no `SSH_AUTH_SOCK` on Unix).
-    path: Option<PathBuf>,
+    path: PathBuf,
 }
 
 impl SshAgent {
-    /// `SSH_AUTH_SOCK` from the server's environment, which it inherited
-    /// from the client that started it. On Windows, the OpenSSH agent's
-    /// pipe when that isn't set.
+    /// `SSH_AUTH_SOCK` from this process's environment. On Windows, the
+    /// OpenSSH agent's pipe when that isn't set. `None` when there is
+    /// nowhere to look, which happens only on Unix.
     #[must_use]
-    pub(crate) fn find() -> Self {
+    pub(crate) fn find() -> Option<Self> {
         let path = std::env::var_os(AUTH_SOCK_VARIABLE)
             .filter(|value| !value.is_empty())
             .map(PathBuf::from);
         #[cfg(windows)]
         let path = path.or_else(|| Some(PathBuf::from(WINDOWS_AGENT_PIPE)));
-        Self { path }
+        path.map(|path| Self { path })
     }
 
-    /// Where the agent should be, or `None` when there is nowhere to look.
+    /// Where the agent should be.
     #[must_use]
-    pub(crate) fn path(&self) -> Option<&Path> {
-        self.path.as_deref()
+    pub(crate) fn into_path(self) -> PathBuf {
+        self.path
     }
 
     /// Connects and asks which keys the agent holds. Blocks until the agent
     /// answers, as libssh2 does when it signs in with the same agent.
     #[must_use]
     pub(crate) fn status(&self) -> AgentStatus {
-        let Some(path) = &self.path else {
-            return AgentStatus::Unreachable;
-        };
-        match connect(path) {
+        match connect(&self.path) {
             Ok(mut stream) => AgentStatus::ask(&mut stream),
             Err(e) => {
-                tracing::debug!(error = %e, path = %path.display(), "no SSH agent answered");
+                tracing::debug!(error = %e, path = %self.path.display(), "no SSH agent answered");
                 AgentStatus::Unreachable
             }
         }

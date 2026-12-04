@@ -1,4 +1,4 @@
-use crate::agent::AgentStatus;
+use crate::credentials::agent::AgentStatus;
 
 use std::io::{self, Cursor, Read, Write};
 

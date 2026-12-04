@@ -3,9 +3,6 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-/// What a libgit2 callback answers when it stops because the flag is set.
-pub(crate) const CANCELLED_MESSAGE: &str = "the request was cancelled because its client went away";
-
 /// Tells blocking work that the request which started it has gone away.
 ///
 /// axum gives a handler no "client disconnected" event: it just drops the

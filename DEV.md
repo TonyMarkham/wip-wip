@@ -17,11 +17,11 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 | `hyper-util` | 0.1.21 | `tokio` | MIT | axum-interprocess | `TokioIo` adapter between tokio IO and hyper |
 | `tokio` | 1.54.1 | `macros`, `rt-multi-thread`, `time` | MIT | server, client, axum-interprocess | async runtime |
 | `interprocess` | 2.4.11 | `tokio` | 0BSD OR Apache-2.0 | common, client, axum-interprocess | named pipe (Windows) / Unix domain socket (Linux, macOS) |
-| `git2` | 0.21.0 | `https`, `ssh` | MIT OR Apache-2.0 | server | lists a remote's branches over SSH or HTTPS |
+| `git2` | 0.21.0 | `https`, `ssh` | MIT OR Apache-2.0 | git-ops | lists a remote's branches over SSH or HTTPS |
 | `prost` | 0.14.6 | default | Apache-2.0 | proto, client, server (tests) | protobuf encode/decode |
 | `prost-build` | 0.14.6 | — | Apache-2.0 | proto (build-dependency) | generates Rust types from the `.proto` |
 | `protox` | 0.10.0 | — | MIT OR Apache-2.0 | proto (build-dependency) | pure-Rust protobuf compiler, so no `protoc` install is needed |
-| `tracing` | 0.1.44 | — | MIT | server, client, axum-interprocess | logging facade |
+| `tracing` | 0.1.44 | — | MIT | server, client, axum-interprocess, git-ops | logging facade |
 | `tracing-subscriber` | 0.3.23 | `env-filter` | MIT | server, client (binaries only) | log output to stderr, filtered by `RUST_LOG` |
 | `thiserror` | 2.0.21 | — | MIT OR Apache-2.0 | every crate but proto | per-crate error enums |
 | `error-location` | 0.1.0 | — | MIT | every crate | `ErrorLocation` carried by every error variant |
@@ -43,7 +43,8 @@ Notes:
 
 ### Native C libraries built into the binaries
 
-`git2` compiles C code into the server binary. Crate metadata only shows
+`git2`, a dependency of `git-ops` only, compiles C code into the server
+binary, which links `git-ops`. Crate metadata only shows
 the Rust crates' licences, so these are tracked by hand.
 
 | Library | Comes from | Licence | Platforms |
@@ -141,7 +142,7 @@ Run `just notices` after any dependency change, and commit the result.
   - macOS: `brew install openssl@3 pkg-config`
 - No `protoc` install is needed: `protox` compiles the `.proto` files.
 
-`just check-cross` can't check the server from Windows: git2's build
+`just check-cross` can't check `git-ops` or the server from Windows: git2's build
 scripts compile C code (zlib, OpenSSL, libgit2) for the target, which
 needs that platform's C toolchain. Every other crate cross-checks.
 

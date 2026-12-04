@@ -2,15 +2,14 @@
 //! running. Serves HTTP through axum over the user's local socket (a named
 //! pipe on Windows, a Unix domain socket on Linux and macOS).
 
-mod agent;
 mod cancel_on_drop;
 mod error;
 mod get_branches;
 mod health;
-mod remote_branches;
+mod proto_convert;
 mod router;
+mod run_cancellable;
 mod server_lock;
-mod sign_in;
 
 #[cfg(test)]
 mod tests;

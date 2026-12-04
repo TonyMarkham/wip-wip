@@ -1,0 +1,29 @@
+//! The git work wip-wip does, and nothing else: operations on repositories
+//! and remotes, signing in to a remote, and asking the SSH agent why a
+//! sign-in failed.
+//!
+//! Every function is synchronous and blocks, as libgit2 does. The caller
+//! decides where it runs, and stops it early through an `&AtomicBool` that
+//! is checked at libgit2's callbacks.
+//!
+//! The types here are this crate's own, never the wire format's: the server
+//! converts them to protobuf messages.
+
+#![deny(missing_docs)]
+
+mod credentials;
+mod error;
+mod ops;
+mod refs;
+mod remote;
+
+#[cfg(test)]
+mod tests;
+
+pub use crate::{
+    credentials::{CredentialsNeeded, Login},
+    error::{Error as GitError, result::Result as GitResult},
+    ops::remote_branches,
+    refs::{Branch, BranchName, ObjectId},
+    remote::RemoteOutcome,
+};

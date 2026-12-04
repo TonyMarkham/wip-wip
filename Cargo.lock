@@ -391,6 +391,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "git-ops"
+version = "0.1.0"
+dependencies = [
+ "common",
+ "error-location",
+ "git2",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
 name = "git2"
 version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1201,7 +1212,7 @@ dependencies = [
  "axum-interprocess",
  "common",
  "error-location",
- "git2",
+ "git-ops",
  "http-body-util",
  "prost",
  "proto",

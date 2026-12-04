@@ -11,7 +11,7 @@ axum-extra            = { workspace = true }
 axum-interprocess     = { workspace = true }
 common                = { workspace = true }
 error-location        = { workspace = true }
-git2                  = { workspace = true }
+git-ops               = { workspace = true }
 proto                 = { workspace = true }
 thiserror             = { workspace = true }
 tokio                 = { workspace = true }

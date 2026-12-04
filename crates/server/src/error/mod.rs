@@ -1,5 +1,6 @@
 pub(crate) mod result;
 
+use git_ops::GitError;
 use proto::ErrorResponse;
 
 use axum::{
@@ -43,12 +44,10 @@ pub(crate) enum Error {
         message: String,
         location: ErrorLocation,
     },
-    /// git2 failed to talk to the remote repository.
-    #[error("{message} {location}")]
-    Git {
-        message: String,
-        location: ErrorLocation,
-    },
+    /// The git work failed. Its message and location are git-ops' own:
+    /// where the failure happened, not where the server passed it on.
+    #[error(transparent)]
+    Git { source: GitError },
     /// A blocking task stopped before it finished.
     #[error("{message} {location}")]
     Task {
@@ -98,12 +97,10 @@ impl Error {
         }
     }
 
-    #[track_caller]
-    pub(crate) fn git(message: impl Into<String>) -> Self {
-        Self::Git {
-            message: message.into(),
-            location: ErrorLocation::from(Location::caller()),
-        }
+    /// Not `#[track_caller]`: the location that matters is the one git-ops
+    /// recorded.
+    pub(crate) fn git(source: GitError) -> Self {
+        Self::Git { source }
     }
 
     #[track_caller]
@@ -118,8 +115,18 @@ impl Error {
     fn status(&self) -> StatusCode {
         match self {
             Self::InvalidRequest { .. } => StatusCode::BAD_REQUEST,
-            // The remote repository, not this server, failed or refused.
-            Self::Git { .. } => StatusCode::BAD_GATEWAY,
+            Self::Git { source } => match source {
+                // Only raised parsing what a client sent.
+                GitError::InvalidObjectId { .. } | GitError::InvalidBranchName { .. } => {
+                    StatusCode::BAD_REQUEST
+                }
+                // The URL passed the server's checks, but libgit2 refused it.
+                GitError::InvalidRemote { .. } => StatusCode::BAD_REQUEST,
+                // The remote repository, not this server, failed or refused.
+                GitError::Connect { .. } | GitError::ReadRefs { .. } => StatusCode::BAD_GATEWAY,
+                // Raised only once the client has gone, so nobody reads it.
+                GitError::Cancelled { .. } => StatusCode::INTERNAL_SERVER_ERROR,
+            },
             Self::Lock { .. }
             | Self::Runtime { .. }
             | Self::Bind { .. }
@@ -135,8 +142,8 @@ impl Error {
             | Self::Bind { message, location }
             | Self::Serve { message, location }
             | Self::InvalidRequest { message, location }
-            | Self::Git { message, location }
             | Self::Task { message, location } => (message, location),
+            Self::Git { source } => (source.message().to_owned(), source.location()),
         }
     }
 }
