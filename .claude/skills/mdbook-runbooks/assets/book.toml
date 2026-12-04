@@ -1,0 +1,15 @@
+# Settings the runbook theme adds on top of the mdbook-base skill's book.toml.
+# Merge both into a book: base first, then these.
+[output.html]
+# The runbook palette replaces every built-in theme, and the theme picker is hidden.
+default-theme = "light"
+preferred-dark-theme = "light"
+additional-css = ["runbook/runbook.css"]
+# runbook-contexts.js must load before runbook.js.
+additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js"]
+hash-files = false
+
+[output.html.playground]
+# runbook.js adds its own copy buttons; mdBook's would duplicate them.
+copyable = false
+runnable = false

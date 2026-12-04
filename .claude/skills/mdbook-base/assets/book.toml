@@ -1,0 +1,36 @@
+# Settings every book gets from the mdbook-base skill. The title is the
+# book's own; mdbook init writes it.
+[book]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+# A SUMMARY.md entry with no matching file fails the build instead of
+# silently creating an empty page.
+create-missing = false
+# mdBook's index preprocessor publishes each README.md as index.html, but
+# leaves a link to a README.md pointing at README.html, which then does not
+# exist. Turning the default preprocessors off, and the links preprocessor
+# back on below, publishes README.md as README.html, so the link works.
+use-default-preprocessors = false
+
+[preprocessor.links]
+
+[output.html]
+smart-punctuation = true
+definition-lists = true
+admonitions = true
+additional-css = ["assets/layout.css"]
+# No "1.2." section numbers in the sidebar.
+no-section-label = true
+# The sidebar lists pages only, not the headings inside them.
+sidebar-header-nav = false
+
+[output.html.fold]
+enable = true
+level = 0
+
+# No print page: opening it starts printing straight away.
+[output.html.print]
+enable = false

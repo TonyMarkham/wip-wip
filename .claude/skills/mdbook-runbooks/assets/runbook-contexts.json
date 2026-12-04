@@ -1,0 +1,26 @@
+{
+  "contexts": [
+    {
+      "id": "local",
+      "label": "Local workstation",
+      "colors": {
+        "background": "#0000aa",
+        "header": "#000080",
+        "border": "#00005f",
+        "text": "#e5e5e5",
+        "hover": "#1f45bd"
+      }
+    },
+    {
+      "id": "agent",
+      "label": "LLM agent — local workstation",
+      "colors": {
+        "background": "#7a1257",
+        "header": "#5e0e43",
+        "border": "#470a33",
+        "text": "#ffe9f6",
+        "hover": "#9c2073"
+      }
+    }
+  ]
+}

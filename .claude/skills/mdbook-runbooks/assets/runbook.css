@@ -1,0 +1,348 @@
+/*
+ * Runbook theme for mdBook.
+ *
+ * Execution-context colours are not declared here. runbook.js reads them from
+ * runbook-contexts.js (generated from runbook-contexts.json) and sets the
+ * --runbook-context-* properties on each command container. Adding a context
+ * never requires editing this file.
+ */
+
+:root {
+  --runbook-background: #ffffff;
+  --runbook-background-subtle: #f5f5f5;
+  --runbook-sidebar-background: #f7f7f7;
+  --runbook-text: #151515;
+  --runbook-text-muted: #4d4d4d;
+  --runbook-border: #d2d2d2;
+  --runbook-border-strong: #6a6e73;
+  --runbook-red: #ee0000;
+  --runbook-link: #0066cc;
+  --runbook-link-hover: #004080;
+  --runbook-focus: #0066cc;
+  --runbook-console-default-background: #000000;
+  --runbook-console-default-header: #000000;
+  --runbook-console-default-border: #4d4d4d;
+  --runbook-console-default-text: #ffffff;
+  --runbook-console-default-hover: #333333;
+  --runbook-console-invalid-background: #edf2f7;
+  --runbook-space-1: 0.4rem;
+  --runbook-space-2: 0.8rem;
+  --runbook-space-3: 1.2rem;
+  --runbook-space-4: 1.6rem;
+  --runbook-space-5: 2.4rem;
+  --runbook-space-6: 3.2rem;
+  --runbook-space-7: 4.8rem;
+  --mono-font: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+/* Every built-in mdBook theme renders with the runbook palette. */
+.light,
+.rust,
+.coal,
+.navy,
+.ayu,
+html:not(.js) {
+  --bg: var(--runbook-background);
+  --fg: var(--runbook-text);
+  --sidebar-bg: var(--runbook-sidebar-background);
+  --sidebar-fg: var(--runbook-text);
+  --sidebar-active: var(--runbook-red);
+  --sidebar-spacer: var(--runbook-border);
+  --icons: #ffffff;
+  --icons-hover: #d7ebff;
+  --links: var(--runbook-link);
+  --inline-code-color: var(--runbook-text);
+  --theme-popup-bg: var(--runbook-background);
+  --theme-popup-border: var(--runbook-border);
+  --theme-hover: #e7f1fa;
+  --quote-bg: var(--runbook-background-subtle);
+  --quote-border: var(--runbook-border);
+  --table-border-color: var(--runbook-border);
+  --table-header-bg: var(--runbook-background-subtle);
+  --table-alternate-bg: #fafafa;
+  --searchbar-border-color: var(--runbook-border-strong);
+  --searchbar-bg: var(--runbook-background);
+  --searchbar-fg: var(--runbook-text);
+  --searchresults-border-color: var(--runbook-border);
+  --searchresults-li-bg: #f0f7ff;
+  --search-mark-bg: #fff0a8;
+  --color-scheme: light;
+}
+
+html,
+body {
+  font-family: Arial, Helvetica, system-ui, sans-serif;
+}
+
+* {
+  transition: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--runbook-focus);
+  outline-offset: 2px;
+}
+
+#mdbook-theme-toggle,
+#mdbook-theme-list {
+  display: none;
+}
+
+#mdbook-menu-bar {
+  border-top: 4px solid var(--runbook-red);
+  border-bottom: 1px solid #3c3c3c;
+  background: var(--runbook-text);
+  color: #ffffff;
+}
+
+#mdbook-menu-bar.bordered {
+  border-bottom-color: #3c3c3c;
+}
+
+#mdbook-menu-bar .menu-title {
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+#mdbook-sidebar {
+  border-right: 1px solid var(--runbook-border);
+}
+
+#mdbook-sidebar .sidebar-scrollbox {
+  padding: var(--runbook-space-6) var(--runbook-space-5);
+}
+
+#mdbook-sidebar .chapter li.chapter-item {
+  margin-top: var(--runbook-space-2);
+}
+
+#mdbook-sidebar .chapter-link-wrapper {
+  align-items: stretch;
+}
+
+#mdbook-sidebar .chapter li a {
+  display: block;
+  flex: 1;
+  padding: 0.5rem var(--runbook-space-2);
+  border-left: 3px solid transparent;
+  color: var(--runbook-text);
+  line-height: 1.4;
+}
+
+#mdbook-sidebar .chapter-fold-toggle {
+  display: grid;
+  min-width: 3.2rem;
+  padding: 0 var(--runbook-space-2);
+  place-items: center;
+}
+
+#mdbook-sidebar .section {
+  margin-top: var(--runbook-space-1);
+  padding-inline-start: var(--runbook-space-4);
+}
+
+#mdbook-sidebar .chapter li a.active {
+  border-left-color: var(--runbook-red);
+  background: var(--runbook-background);
+  color: var(--runbook-text);
+  font-weight: 700;
+}
+
+.content main {
+  padding-block: var(--runbook-space-6) var(--runbook-space-7);
+}
+
+.content main > h1:first-child {
+  margin-top: 0;
+  padding-bottom: var(--runbook-space-5);
+  border-bottom: 1px solid var(--runbook-border);
+  font-size: clamp(3.2rem, 5vw, 4.3rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.content h2 {
+  margin-top: var(--runbook-space-7);
+  font-size: 2.5rem;
+  font-weight: 500;
+}
+
+.content h3 {
+  margin-top: var(--runbook-space-6);
+  padding-top: var(--runbook-space-5);
+  border-top: 1px solid var(--runbook-border);
+  font-size: 2.1rem;
+  font-weight: 700;
+}
+
+.content h2 + h3 {
+  margin-top: var(--runbook-space-4);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.content p,
+.content li {
+  line-height: 1.55;
+}
+
+.content a {
+  color: var(--runbook-link);
+  text-underline-offset: 0.15em;
+}
+
+.content a:hover {
+  color: var(--runbook-link-hover);
+}
+
+.content img {
+  border: 1px solid var(--runbook-border);
+}
+
+.content table {
+  width: 100%;
+  margin: var(--runbook-space-4) 0;
+}
+
+.content table th,
+.content table td {
+  padding: var(--runbook-space-2) var(--runbook-space-3);
+  border: 1px solid var(--runbook-border);
+  text-align: left;
+}
+
+.content blockquote {
+  border-width: 0 0 0 4px;
+}
+
+/* Shared block chrome: header bar, collapse toggle, copy button. */
+
+.runbook-command-container {
+  max-width: 100%;
+  margin-block: var(--runbook-space-4);
+}
+
+.runbook-block-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: stretch;
+  justify-content: space-between;
+  border: 1px solid var(--runbook-console-default-border);
+  border-bottom: 0;
+  background: var(--runbook-console-default-header);
+  color: var(--runbook-console-default-text);
+}
+
+.runbook-block-heading {
+  display: flex;
+  align-items: stretch;
+}
+
+.runbook-block-label {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--runbook-space-2) var(--runbook-space-3);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.runbook-block-toggle,
+.runbook-copy {
+  min-height: 4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.runbook-block-toggle {
+  display: grid;
+  width: 4rem;
+  padding: 0;
+  place-items: center;
+  border-right: 1px solid currentColor;
+}
+
+.runbook-copy {
+  display: inline-flex;
+  gap: var(--runbook-space-2);
+  align-items: center;
+  padding-inline: var(--runbook-space-3);
+  border-left: 1px solid currentColor;
+}
+
+.runbook-command-container.is-collapsed .runbook-block-header {
+  border-bottom-width: 1px;
+}
+
+.runbook-console {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--runbook-space-4) var(--runbook-space-5);
+  overflow-x: auto;
+  border: 1px solid var(--runbook-console-default-border);
+  border-top: 0;
+  border-radius: 0;
+  background: var(--runbook-console-default-background);
+  color: var(--runbook-console-default-text);
+  font-size: 1.4rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.runbook-console code,
+.runbook-console code * {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/*
+ * Command blocks. runbook.js sets these five properties inline from the
+ * context definition; the defaults apply only if a definition omits one.
+ */
+
+.runbook-command-container {
+  --runbook-context-background: var(--runbook-console-default-background);
+  --runbook-context-header: var(--runbook-console-default-header);
+  --runbook-context-border: var(--runbook-console-default-border);
+  --runbook-context-text: var(--runbook-console-default-text);
+  --runbook-context-hover: var(--runbook-console-default-hover);
+}
+
+.runbook-command-container .runbook-block-header {
+  border-color: var(--runbook-context-border);
+  background: var(--runbook-context-header);
+  color: var(--runbook-context-text);
+}
+
+.runbook-command-container .runbook-console {
+  border-color: var(--runbook-context-border);
+  background: var(--runbook-context-background);
+  color: var(--runbook-context-text);
+}
+
+.runbook-command-container .runbook-block-toggle:hover,
+.runbook-command-container .runbook-block-toggle:focus-visible,
+.runbook-command-container .runbook-copy:hover,
+.runbook-command-container .runbook-copy:focus-visible {
+  background: var(--runbook-context-hover);
+}
+
+/* A command block with no context, an unknown context, or more than one. */
+.runbook-command-container--invalid .runbook-block-header,
+.runbook-command-container--invalid .runbook-console {
+  border-color: var(--runbook-red);
+  background: var(--runbook-console-invalid-background);
+  color: var(--runbook-red);
+}
+
+@media (max-width: 60rem) {
+  .runbook-console {
+    padding: var(--runbook-space-3);
+    font-size: 1.3rem;
+  }
+}
