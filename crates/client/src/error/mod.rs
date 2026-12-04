@@ -48,6 +48,18 @@ pub(crate) enum Error {
         message: String,
         location: ErrorLocation,
     },
+    /// The remote needs credentials this client can't supply.
+    #[error("{message} {location}")]
+    Credentials {
+        message: String,
+        location: ErrorLocation,
+    },
+    /// The terminal could not be asked for a login.
+    #[error("{message} {location}")]
+    Prompt {
+        message: String,
+        location: ErrorLocation,
+    },
 }
 
 impl Error {
@@ -102,6 +114,22 @@ impl Error {
     #[track_caller]
     pub(crate) fn output(message: impl Into<String>) -> Self {
         Self::Output {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn credentials(message: impl Into<String>) -> Self {
+        Self::Credentials {
+            message: message.into(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    #[track_caller]
+    pub(crate) fn prompt(message: impl Into<String>) -> Self {
+        Self::Prompt {
             message: message.into(),
             location: ErrorLocation::from(Location::caller()),
         }

@@ -8,7 +8,7 @@ compiles into the server follow at the end, from `licenses/`.
 
 ## Overview
 
-- [Apache License 2.0](#Apache-2.0) (74)
+- [Apache License 2.0](#Apache-2.0) (76)
 - [MIT License](#MIT) (38)
 - [Unicode License v3](#Unicode-3.0) (19)
 - [BSD Zero Clause License](#0BSD) (2)
@@ -1833,6 +1833,8 @@ Used by:
 - [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite)
 - [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2)
 - [quote 1.0.47](https://github.com/dtolnay/quote)
+- [rpassword 7.5.5](https://github.com/conradkleinespel/rpassword)
+- [rtoolbox 0.0.6](https://github.com/conradkleinespel/rtoolbox)
 - [ryu 1.0.23](https://github.com/dtolnay/ryu)
 - [serde 1.0.229](https://github.com/serde-rs/serde)
 - [serde_core 1.0.229](https://github.com/serde-rs/serde)

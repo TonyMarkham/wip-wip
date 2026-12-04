@@ -1,4 +1,6 @@
-use crate::{ClientError, ClientResult, server_connection::ServerConnection};
+use crate::{
+    ClientError, ClientResult, list_branches::list_branches, server_connection::ServerConnection,
+};
 
 use common::RepoUrl;
 
@@ -12,7 +14,8 @@ pub(crate) enum Command {
     Health,
     /// Lists the branches a repository has right now. The server reads them
     /// over SSH with your SSH agent's key, or over HTTPS with git's
-    /// credential helper, as the URL's form says.
+    /// credential helper, as the URL's form says. When an HTTPS remote needs
+    /// a login nobody saved, asks you for one.
     Git {
         /// Address of the repository, such as `git@github.com:owner/repo.git`
         /// or `https://github.com/owner/repo.git`
@@ -37,9 +40,9 @@ impl Command {
                 }
             }
             Self::Git { url } => {
-                let response = server.get_branches(&url).await?;
+                let branches = list_branches(&mut server, &url).await?;
                 let mut stdout = std::io::stdout().lock();
-                for branch in response.branches {
+                for branch in branches {
                     writeln!(stdout, "{} {}", branch.commit, branch.name).map_err(|e| {
                         ClientError::output(format!("failed to write to stdout: {e}"))
                     })?;

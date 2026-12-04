@@ -17,7 +17,7 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 | `hyper-util` | 0.1.21 | `tokio` | MIT | axum-interprocess | `TokioIo` adapter between tokio IO and hyper |
 | `tokio` | 1.54.1 | `macros`, `rt-multi-thread`, `time` | MIT | server, client, axum-interprocess | async runtime |
 | `interprocess` | 2.4.11 | `tokio` | 0BSD OR Apache-2.0 | common, client, axum-interprocess | named pipe (Windows) / Unix domain socket (Linux, macOS) |
-| `git2` | 0.21.0 | `ssh` | MIT OR Apache-2.0 | server | lists a remote's branches over SSH |
+| `git2` | 0.21.0 | `https`, `ssh` | MIT OR Apache-2.0 | server | lists a remote's branches over SSH or HTTPS |
 | `prost` | 0.14.6 | default | Apache-2.0 | proto, client, server (tests) | protobuf encode/decode |
 | `prost-build` | 0.14.6 | â€” | Apache-2.0 | proto (build-dependency) | generates Rust types from the `.proto` |
 | `protox` | 0.10.0 | â€” | MIT OR Apache-2.0 | proto (build-dependency) | pure-Rust protobuf compiler, so no `protoc` install is needed |
@@ -26,6 +26,7 @@ in the root `Cargo.toml`. Member crates use `{ workspace = true }`.
 | `thiserror` | 2.0.21 | â€” | MIT OR Apache-2.0 | every crate but proto | per-crate error enums |
 | `error-location` | 0.1.0 | â€” | MIT | every crate | `ErrorLocation` carried by every error variant |
 | `clap` | 4.6.10 | `derive` | MIT OR Apache-2.0 | client | `client health`, `client git <url>` |
+| `rpassword` | 7.5.5 | — | Apache-2.0 | client | reads a password or token from the terminal without echoing it |
 | `libc` | 0.2.191 | â€” | MIT OR Apache-2.0 | common (Unix) | `setsid` for detaching the server |
 | `widestring` | 1.2.1 | â€” | MIT OR Apache-2.0 | common (Windows) | UTF-16 SDDL string for the pipe's security descriptor |
 
@@ -36,7 +37,7 @@ each): `axum` and `clap` from `common`, `clap` and `interprocess` from
 Notes:
 
 - `git2` 0.21 has no default features (it used to default to
-  `ssh` + `https`). SSH must be enabled with `features = ["ssh"]`.
+  `ssh` + `https`). Both are enabled explicitly: `features = ["https", "ssh"]`.
 - `axum-extra` 0.12.6 depends on `axum` 0.8.9 and `prost` 0.14, which
   match the versions above.
 
@@ -155,6 +156,20 @@ The form of the URL picks the transport:
 | `https://github.com/owner/repo.git` | HTTPS | nothing for a public repo, git's credential helper for a private one |
 
 `http://` URLs and HTTPS URLs that carry a password are refused.
+
+When the remote wants credentials the server can't supply, the server
+doesn't fail: it answers `CredentialsNeeded` with the reason, and the
+client acts on it:
+
+| Reason | What the client does |
+|---|---|
+| HTTPS, no saved login | asks you for a user name and a password or token (for GitHub, a personal access token), typed without echo, and sends the request again |
+| HTTPS, login refused | asks again, up to 3 logins in all |
+| SSH, no agent, empty agent, keys refused | prints what to fix (see *Troubleshooting SSH*). A login can't help: SSH only signs in with the agent |
+
+A login typed at the prompt is sent for that request only. It isn't saved
+and the server neither logs nor keeps it; the next run asks again unless
+a credential helper has a login saved (see *HTTPS setup*).
 
 ## SSH setup for `get-branches`
 
@@ -307,45 +322,25 @@ ssh -T git@github.com
 The server reads `known_hosts` on every request, so no restart is
 needed.
 
-**"the remote refused every key the SSH agent offered"**: the server
-reached no agent, or an agent with no keys, or a key GitHub doesn't
-know. Check the shell's agent:
+The client says what is wrong with the agent. Each message and its fix:
+
+**"no SSH agent answered at …"**: no agent is running. Start one and
+load the key (step 3 makes this permanent):
 
 ```bash
-ssh-add -l
+eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
 ```
 
-- "Could not open a connection to your authentication agent": no agent
-  is running in this shell. Start one and load the key (step 3 makes
-  this permanent):
-
-  ```bash
-  eval "$(ssh-agent -s)" && ssh-add ~/.ssh/id_ed25519
-  ```
-
-- "The agent has no identities": an agent is running but empty. Load the
-  key:
-
-  ```bash
-  ssh-add ~/.ssh/id_ed25519
-  ```
-
-- It lists the key: check GitHub knows it. The fingerprint must appear
-  in this list:
-
-  ```bash
-  gh ssh-key list
-  ```
-
-Then check the running server can see the same agent. It prints
-nothing when the server was started without one:
+Then stop the server, so the next request starts one that sees the
+agent:
 
 ```bash
-tr '\0' '\n' < /proc/$(pgrep wip-wip-server)/environ | grep SSH_AUTH_SOCK
+pkill wip-wip-server
 ```
 
-If it prints nothing or a different path from `echo $SSH_AUTH_SOCK`,
-restart the server from this shell:
+**"the server found no SSH agent at …, but this shell's agent is at
+…"**: the server was started before the agent, and copied the
+environment it had then. Stop it and run the request again:
 
 ```bash
 pkill wip-wip-server
@@ -354,6 +349,25 @@ pkill wip-wip-server
 ```bash
 ./target/release/client git git@github.com:TonyMarkham/wip-wip.git
 ```
+
+**"the SSH agent at … holds no keys"**: load the key:
+
+```bash
+ssh-add ~/.ssh/id_ed25519
+```
+
+**"… refused every key in the SSH agent at …"**: the agent's keys
+aren't registered on GitHub. Compare the fingerprints:
+
+```bash
+ssh-add -l
+```
+
+```bash
+gh ssh-key list
+```
+
+and register the missing one (step 2).
 
 ## HTTPS setup for `get-branches`
 
@@ -368,6 +382,8 @@ the system, global or XDG git config).
   `git credential-manager github logout <user>` does.
 - **Linux / macOS:** configure a helper, for example Git Credential
   Manager, `osxkeychain`, or `gh auth setup-git`.
+
+The TLS certificate is checked against the system's trusted roots.
 
 ### HTTPS on WSL
 
@@ -394,11 +410,30 @@ Then through the server:
 The server reads the git config on every request, so it needs no restart
 after the helper is set.
 
-If the helper has no saved login it may open a sign-in window, and the
-request waits for it: libgit2 can't cancel a helper that is running. Run
-any `git` command against an HTTPS remote in a terminal first so the
-login is saved. To make a missing login fail at once instead, start the
-server with `GCM_INTERACTIVE=Never`; it inherits the environment of the
-client that starts it.
+### When no login is saved
 
-The TLS certificate is checked against the system's trusted roots.
+The client starts the server with `GCM_INTERACTIVE=never` and
+`GIT_TERMINAL_PROMPT=0` (and adds `GCM_INTERACTIVE` to `WSLENV`, so the
+Windows GCM used from WSL sees it too). A helper with no saved login
+then answers "nothing" at once instead of opening a sign-in window
+nobody would see, the server answers `CredentialsNeeded`, and the client
+asks you on the terminal. For GitHub, give your user name and a personal
+access token: GitHub refuses account passwords over HTTPS.
+
+That login isn't saved. To stop being asked, save a login in the helper
+by running any `git` command against the remote once, in a terminal:
+
+```bash
+git ls-remote --heads https://github.com/TonyMarkham/wip-wip.git
+```
+
+A server started by an older client lacks these variables, and its
+helper may still open a window. Stop it once after upgrading:
+
+```bash
+pkill wip-wip-server
+```
+
+```powershell
+Stop-Process -Name wip-wip-server
+```

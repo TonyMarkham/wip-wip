@@ -16,6 +16,7 @@ hyper                 = { workspace = true }
 interprocess          = { workspace = true }
 prost                 = { workspace = true }
 proto                 = { workspace = true }
+rpassword             = { workspace = true }
 thiserror             = { workspace = true }
 tokio                 = { workspace = true }
 tracing               = { workspace = true }

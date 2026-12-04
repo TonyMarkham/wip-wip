@@ -9,7 +9,13 @@
 mod cli;
 mod command;
 mod error;
+mod list_branches;
+mod login_prompt;
 mod server_connection;
+mod sign_in_problem;
+
+#[cfg(test)]
+mod tests;
 
 pub(crate) use crate::error::{Error as ClientError, result::Result as ClientResult};
 

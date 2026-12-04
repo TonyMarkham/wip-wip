@@ -15,6 +15,19 @@ message GetBranchesRequest {
   // Address of the repository, over SSH or HTTPS, for example
   // git@github.com:TonyMarkham/wip-wip.git or https://github.com/TonyMarkham/wip-wip.git
   string url = 1;
+  // The login to sign in to an HTTPS remote with, sent after the server
+  // answered CredentialsNeeded. Absent, the server asks git's credential
+  // helper. Refused for an SSH URL. The server neither logs nor keeps it.
+  optional Login login = 2;
+}
+
+// A user name and password for an HTTPS remote. For GitHub the password is a
+// personal access token. Its Debug output leaves the password out.
+message Login {
+  // User name on the remote, for example TonyMarkham.
+  string username = 1;
+  // Password, or for GitHub a personal access token.
+  string password = 2;
 }
 
 // One branch the remote repository has.
@@ -25,10 +38,51 @@ message Branch {
   string commit = 2;
 }
 
+// Every branch the remote has right now.
+message Branches {
+  // One per branch, in the order the remote listed them.
+  repeated Branch branches = 1;
+}
+
+// The remote asked for credentials the server could not supply.
+message CredentialsNeeded {
+  // Why, which also says what the client can do about it.
+  enum Reason {
+    // Never sent: the proto3 default, for a reply from a newer server.
+    REASON_UNSPECIFIED = 0;
+    // HTTPS: the request sent no login, and git's credential helper has
+    // none saved for the host. Send a login.
+    REASON_NO_LOGIN = 1;
+    // HTTPS: the remote refused the login the request sent. Send another.
+    REASON_SENT_LOGIN_REFUSED = 2;
+    // HTTPS: the remote refused the login git's credential helper saved.
+    // Send a login.
+    REASON_SAVED_LOGIN_REFUSED = 3;
+    // SSH: no SSH agent answered where the server looked.
+    REASON_NO_SSH_AGENT = 4;
+    // SSH: the SSH agent holds no keys.
+    REASON_SSH_AGENT_EMPTY = 5;
+    // SSH: the remote refused every key the SSH agent holds.
+    REASON_SSH_KEYS_REFUSED = 6;
+    // SSH: the SSH agent was reached but didn't say which keys it holds.
+    REASON_SSH_AGENT_UNREADABLE = 7;
+  }
+  // Why the server could not sign in.
+  Reason reason = 1;
+  // SSH: where the server looked for the agent, such as the socket path it
+  // inherited in SSH_AUTH_SOCK. Absent when it had nowhere to look.
+  optional string ssh_agent = 2;
+}
+
 // Reply to POST /get-branches.
 message GetBranchesResponse {
-  // Every branch the remote has right now.
-  repeated Branch branches = 1;
+  // What the server found.
+  oneof outcome {
+    // The remote's branches.
+    Branches branches = 1;
+    // The remote wants credentials first.
+    CredentialsNeeded credentials_needed = 2;
+  }
 }
 
 // Where in the server's source an error was raised.
