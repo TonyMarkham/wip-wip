@@ -1,5 +1,5 @@
 [package]
-name           = "wip"
+name           = "wip-transport"
 version        = { workspace = true }
 edition        = { workspace = true }
 license        = { workspace = true }
@@ -8,6 +8,7 @@ repository     = { workspace = true }
 [dependencies]
 error-location = { workspace = true }
 thiserror      = { workspace = true }
+tracing        = { workspace = true }
 
 [lints]
 workspace      = true

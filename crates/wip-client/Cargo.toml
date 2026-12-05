@@ -1,0 +1,18 @@
+[package]
+name               = "wip-client"
+version            = { workspace = true }
+edition            = { workspace = true }
+license            = { workspace = true }
+repository         = { workspace = true }
+
+[dependencies]
+clap               = { workspace = true }
+error-location     = { workspace = true }
+thiserror          = { workspace = true }
+tracing            = { workspace = true }
+tracing-subscriber = { workspace = true }
+wip-proto          = { workspace = true }
+wip-transport      = { workspace = true }
+
+[lints]
+workspace          = true

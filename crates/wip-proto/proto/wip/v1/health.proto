@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package wip.v1;
+
+// Asks the server for its health: the /health route.
+message HealthRequest {}
+
+// The server's answer to a `HealthRequest`.
+message HealthResponse {
+  // Whether the server is serving requests.
+  HealthStatus status = 1;
+  // The version of the server binary that answered.
+  string server_version = 2;
+}
+
+// The health of the server.
+enum HealthStatus {
+  // The status was not set.
+  HEALTH_STATUS_UNSPECIFIED = 0;
+  // The server is serving requests.
+  HEALTH_STATUS_SERVING = 1;
+}

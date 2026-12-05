@@ -1,0 +1,21 @@
+[package]
+name               = "wip-server"
+version            = { workspace = true }
+edition            = { workspace = true }
+license            = { workspace = true }
+repository         = { workspace = true }
+
+[dependencies]
+clap               = { workspace = true }
+error-location     = { workspace = true }
+thiserror          = { workspace = true }
+tracing            = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# The server and proxy need Unix sockets, so only Unix builds use these.
+[target.'cfg(unix)'.dependencies]
+wip-proto          = { workspace = true }
+wip-proxy          = { workspace = true }
+
+[lints]
+workspace          = true

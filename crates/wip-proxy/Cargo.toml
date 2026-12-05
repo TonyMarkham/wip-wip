@@ -1,0 +1,17 @@
+[package]
+name           = "wip-proxy"
+version        = { workspace = true }
+edition        = { workspace = true }
+license        = { workspace = true }
+repository     = { workspace = true }
+
+[dependencies]
+error-location = { workspace = true }
+thiserror      = { workspace = true }
+
+# The relay needs Unix sockets, so only Unix builds use these.
+[target.'cfg(unix)'.dependencies]
+tracing        = { workspace = true }
+
+[lints]
+workspace      = true

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package wip.v1;
+
+import "wip/v1/health.proto";
+
+// The one message sent in each frame, in both directions.
+message Envelope {
+  // Identifies a request. A response carries the id of the request it answers. Zero is never a
+  // valid id, because it is the proto3 default for an unset field.
+  uint64 id = 1;
+
+  // What this envelope carries.
+  oneof payload {
+    // Asks the server for its health.
+    HealthRequest health_request = 2;
+    // Answers a `HealthRequest`.
+    HealthResponse health_response = 3;
+  }
+}
