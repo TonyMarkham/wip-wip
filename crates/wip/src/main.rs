@@ -8,8 +8,6 @@ pub use crate::error::{Error as AppError, result::Result as AppResult};
 
 use std::{env, process::ExitCode};
 
-// -------------------------------------------------------------------------- //
-
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
