@@ -13,6 +13,7 @@
 - [Use](use/README.md)
 - [Configure](configure/README.md)
 - [Inspect](inspect-stop-clean-up/README.md)
+- [How the Client and Server Work over WSL](how-it-works_wsl/README.md)
 
 # Tasks
 
