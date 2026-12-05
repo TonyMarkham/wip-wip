@@ -1,0 +1,202 @@
+/*
+ * Step cards for mdBook.
+ *
+ * steps.js wraps each numbered step, such as "### 1." or "### S1.", in any
+ * section of a page, in a <section class="step-card">, and turns [!PURPOSE],
+ * [!SETUP], [!TEARDOWN] and [!NEXT] callouts into cards of the same kind. Each card has
+ * a title bar in its colour, holding a collapse chevron and its title, a wide
+ * left edge and a 1px outline in the same colour, and rounded corners. A link
+ * in a Setup or Teardown card opens its page in a dialog. Override any
+ * --step-card-* property in a book's own stylesheet to change the look.
+ *
+ * Each card's body is a pale tint of its title bar's colour, mixed into
+ * mdBook's page background, so the cards stay readable in every mdBook theme,
+ * light or dark. The accent colours are the same in all of them.
+ */
+
+:root {
+  --step-card-accent: #5a6b82;
+  --step-card-purpose-accent: #5f6f1a;
+  --step-card-setup-accent: #0f8b8d;
+  --step-card-teardown-accent: #b0287a;
+  --step-card-next-accent: #3f51b5;
+  --step-card-title-text: #ffffff;
+  --step-card-background: var(--bg);
+  --step-card-tint: 12%;
+  --step-card-edge: 10px;
+  --step-card-radius: 1.2rem;
+  --step-card-margin: 3.2rem;
+  --step-card-padding: 2.4rem;
+  --step-card-title-padding: 1.2rem;
+}
+
+.content .step-card--purpose {
+  --step-card-accent: var(--step-card-purpose-accent);
+}
+
+.content .step-card--setup {
+  --step-card-accent: var(--step-card-setup-accent);
+}
+
+.content .step-card--teardown {
+  --step-card-accent: var(--step-card-teardown-accent);
+}
+
+.content .step-card--next {
+  --step-card-accent: var(--step-card-next-accent);
+}
+
+.content .step-card {
+  margin-block: var(--step-card-margin);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--step-card-accent);
+  border-left-width: var(--step-card-edge);
+  border-radius: var(--step-card-radius);
+  background: color-mix(
+    in srgb,
+    var(--step-card-accent) var(--step-card-tint),
+    var(--step-card-background)
+  );
+}
+
+/* The title bar: the chevron, then the step heading, or "Purpose", "Setup"
+   or "Teardown". */
+.content .step-card-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: stretch;
+  background: var(--step-card-accent);
+  color: var(--step-card-title-text);
+}
+
+.content .step-card-toggle {
+  display: grid;
+  flex: none;
+  width: 4rem;
+  min-height: 4rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.content .step-card-toggle:hover,
+.content .step-card-toggle:focus-visible {
+  background: color-mix(in srgb, #000000 20%, transparent);
+}
+
+.content .step-card-header > h3,
+.content .step-card-header > .step-card-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: var(--step-card-title-padding) 1.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.17em;
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+/* mdBook links each heading to itself; keep the title the bar's colour. */
+.content .step-card-header > h3 a.header,
+.content .step-card-header > h3 a.header:visited {
+  color: inherit;
+}
+
+.content .step-card-body {
+  padding: var(--step-card-padding);
+}
+
+.content .step-card-body > :first-child {
+  margin-top: 0;
+}
+
+.content .step-card-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The dialog a Setup or Teardown link opens. */
+.step-card-dialog {
+  width: min(110rem, 92vw);
+  height: 88vh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--table-border-color);
+  border-radius: var(--step-card-radius);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.step-card-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-card-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.step-card-dialog-header {
+  display: flex;
+  min-height: 4rem;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: 1.6rem;
+  border-bottom: 1px solid var(--table-border-color);
+  background: var(--table-header-bg);
+  font-weight: bold;
+}
+
+.step-card-dialog-close {
+  width: 4rem;
+  min-height: 4rem;
+  border: 0;
+  border-left: 1px solid var(--table-border-color);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.6rem;
+}
+
+.step-card-dialog-close:hover,
+.step-card-dialog-close:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.step-card-dialog-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}
+
+/* A page shown inside the dialog: only the page, without mdBook's sidebar,
+   menu bar or page arrows. */
+html.step-card-in-dialog #mdbook-sidebar,
+html.step-card-in-dialog #mdbook-sidebar-resize-handle,
+html.step-card-in-dialog #mdbook-menu-bar,
+html.step-card-in-dialog #mdbook-menu-bar-hover-placeholder,
+html.step-card-in-dialog .nav-wrapper,
+html.step-card-in-dialog .nav-wide-wrapper {
+  display: none !important;
+}
+
+html.step-card-in-dialog .page-wrapper {
+  margin-inline-start: 0 !important;
+  transform: none !important;
+}
+
+/* mdBook pulls the page up under its menu bar; with the bar hidden, put it
+   back. */
+html.step-card-in-dialog .page {
+  margin-top: 0 !important;
+}
