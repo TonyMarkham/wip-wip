@@ -1,0 +1,12 @@
+[wsl]
+# The distro's default user, from step 10.
+user = "tony"
+# The full path of the private key from step 8.
+key  = 'C:\Users\tony\.ssh\wip-wip'
+# The port sshd listens on, from step 6. It decides which distro the client
+# reaches.
+port = 2222
+
+[server]
+# Where the Build page puts the server. Leave it as it is.
+binary = 'target\x86_64-unknown-linux-musl\release\wip-wip-server'

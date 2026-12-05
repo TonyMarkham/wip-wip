@@ -1,0 +1,27 @@
+[package]
+name                  = "wip-wip-server"
+description           = "Axum health server that wip-wip installs in a WSL distro"
+version.workspace     = true
+edition.workspace     = true
+rust-version.workspace = true
+license.workspace     = true
+repository.workspace  = true
+
+# The server runs only on unix; on other targets main just reports that.
+[target.'cfg(unix)'.dependencies]
+wip-wip-socket        = { workspace = true }
+
+axum                  = { workspace = true }
+clap                  = { workspace = true }
+error-location        = { workspace = true }
+serde                 = { workspace = true }
+thiserror             = { workspace = true }
+tokio                 = { workspace = true }
+tracing               = { workspace = true }
+tracing-subscriber    = { workspace = true }
+
+[dev-dependencies]
+serde_json            = { workspace = true }
+
+[lints]
+workspace             = true

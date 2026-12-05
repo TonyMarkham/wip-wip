@@ -1,0 +1,5 @@
+# Link the Linux server with rust-lld, the linker that ships with Rust, so it
+# builds on Windows without a Linux toolchain. This works because the musl
+# target brings its own C library and the server has no C dependencies.
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

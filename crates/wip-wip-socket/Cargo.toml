@@ -1,0 +1,28 @@
+[package]
+name                  = "wip-wip-socket"
+description           = "Unix socket adapter for axum and an HTTP/1.1 client over any async stream"
+version.workspace     = true
+edition.workspace     = true
+rust-version.workspace = true
+license.workspace     = true
+repository.workspace  = true
+
+[dependencies]
+bytes                 = { workspace = true }
+error-location        = { workspace = true }
+http                  = { workspace = true }
+http-body-util        = { workspace = true }
+hyper                 = { workspace = true }
+hyper-util            = { workspace = true }
+thiserror             = { workspace = true }
+tokio                 = { workspace = true }
+tracing               = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+axum                  = { workspace = true }
+
+[dev-dependencies]
+hyper                 = { workspace = true, features = ["server"] }
+
+[lints]
+workspace             = true

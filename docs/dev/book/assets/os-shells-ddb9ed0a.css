@@ -1,0 +1,229 @@
+/*
+ * Cross-platform shell code blocks for mdBook.
+ *
+ * os-shells.js wraps every `shell-linux`, `shell-macos`, `shell-windows` and
+ * `shell-all` code block in a container with a coloured header: collapse
+ * chevron, OS icon (all three for `shell-all`), label and copy button. Override any --os-shell-* property in a book's
+ * own stylesheet to change the colours or the corner radius.
+ */
+
+:root {
+  --os-shell-radius: 1.2rem;
+
+  --os-shell-linux-background: #f5ae8f;
+  --os-shell-linux-header: #c7461a;
+  --os-shell-linux-border: #c7461a;
+  --os-shell-linux-text: #4a1806;
+  --os-shell-linux-header-text: #ffffff;
+  --os-shell-linux-hover: #a33915;
+
+  --os-shell-macos-background: #b5b5ba;
+  --os-shell-macos-header: #68686d;
+  --os-shell-macos-border: #68686d;
+  --os-shell-macos-text: #1c1c1e;
+  --os-shell-macos-header-text: #ffffff;
+  --os-shell-macos-hover: #555559;
+
+  --os-shell-windows-background: #8cc8f0;
+  --os-shell-windows-header: #0078d4;
+  --os-shell-windows-border: #0078d4;
+  --os-shell-windows-text: #0b2a45;
+  --os-shell-windows-header-text: #ffffff;
+  --os-shell-windows-hover: #0062ae;
+
+  --os-shell-all-background: #eccaca;
+  --os-shell-all-header: #780000;
+  --os-shell-all-border: #780000;
+  --os-shell-all-text: #3a0000;
+  --os-shell-all-header-text: #ffffff;
+  --os-shell-all-hover: #5c0000;
+
+  --os-shell-invalid: #ee0000;
+  --os-shell-invalid-background: #edf2f7;
+}
+
+.os-shell-container {
+  max-width: 100%;
+  margin-block: 1.6rem;
+}
+
+.os-shell-container--linux {
+  --os-shell-background: var(--os-shell-linux-background);
+  --os-shell-header: var(--os-shell-linux-header);
+  --os-shell-border: var(--os-shell-linux-border);
+  --os-shell-text: var(--os-shell-linux-text);
+  --os-shell-header-text: var(--os-shell-linux-header-text);
+  --os-shell-hover: var(--os-shell-linux-hover);
+}
+
+.os-shell-container--macos {
+  --os-shell-background: var(--os-shell-macos-background);
+  --os-shell-header: var(--os-shell-macos-header);
+  --os-shell-border: var(--os-shell-macos-border);
+  --os-shell-text: var(--os-shell-macos-text);
+  --os-shell-header-text: var(--os-shell-macos-header-text);
+  --os-shell-hover: var(--os-shell-macos-hover);
+}
+
+.os-shell-container--windows {
+  --os-shell-background: var(--os-shell-windows-background);
+  --os-shell-header: var(--os-shell-windows-header);
+  --os-shell-border: var(--os-shell-windows-border);
+  --os-shell-text: var(--os-shell-windows-text);
+  --os-shell-header-text: var(--os-shell-windows-header-text);
+  --os-shell-hover: var(--os-shell-windows-hover);
+}
+
+.os-shell-container--all {
+  --os-shell-background: var(--os-shell-all-background);
+  --os-shell-header: var(--os-shell-all-header);
+  --os-shell-border: var(--os-shell-all-border);
+  --os-shell-text: var(--os-shell-all-text);
+  --os-shell-header-text: var(--os-shell-all-header-text);
+  --os-shell-hover: var(--os-shell-all-hover);
+}
+
+/* A block with an unknown shell class, or more than one. */
+.os-shell-container--invalid {
+  --os-shell-background: var(--os-shell-invalid-background);
+  --os-shell-header: var(--os-shell-invalid-background);
+  --os-shell-border: var(--os-shell-invalid);
+  --os-shell-text: var(--os-shell-invalid);
+  --os-shell-header-text: var(--os-shell-invalid);
+  --os-shell-hover: var(--os-shell-invalid-background);
+}
+
+.os-shell-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: stretch;
+  justify-content: space-between;
+  border: 1px solid var(--os-shell-border);
+  border-bottom: 0;
+  border-radius: var(--os-shell-radius) var(--os-shell-radius) 0 0;
+  background: var(--os-shell-header);
+  color: var(--os-shell-header-text);
+}
+
+.os-shell-container.is-collapsed .os-shell-header {
+  border-bottom-width: 1px;
+  border-radius: var(--os-shell-radius);
+}
+
+.os-shell-heading {
+  display: flex;
+  align-items: stretch;
+}
+
+.os-shell-toggle,
+.os-shell-copy {
+  min-height: 4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.os-shell-toggle {
+  display: grid;
+  width: 4rem;
+  padding: 0;
+  place-items: center;
+  border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  /* Inside the header's 1px border, so the hover background follows its
+     rounded corner. */
+  border-top-left-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-container.is-collapsed .os-shell-toggle {
+  border-bottom-left-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-icon {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding-inline-start: 1.2rem;
+}
+
+/* Each icon arrives after the header is built; its space is reserved so the
+   label does not move when it does. */
+.os-shell-icon-slot {
+  display: inline-flex;
+  min-width: 1.6rem;
+  align-items: center;
+}
+
+.os-shell-icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: currentColor;
+}
+
+.os-shell-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.2rem 0.8rem 0.8rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.os-shell-container--invalid .os-shell-label {
+  padding-inline-start: 1.2rem;
+}
+
+.os-shell-copy {
+  display: inline-flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding-inline: 1.2rem;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-right-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-container.is-collapsed .os-shell-copy {
+  border-bottom-right-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-toggle:hover,
+.os-shell-toggle:focus-visible,
+.os-shell-copy:hover,
+.os-shell-copy:focus-visible {
+  background: var(--os-shell-hover);
+}
+
+.os-shell-container pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 1.6rem 2.4rem;
+  overflow-x: auto;
+  border: 1px solid var(--os-shell-border);
+  border-top: 0;
+  border-radius: 0 0 var(--os-shell-radius) var(--os-shell-radius);
+  background: var(--os-shell-background);
+  color: var(--os-shell-text);
+  font-size: 1.4rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.os-shell-container pre code,
+.os-shell-container pre code * {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* The header has its own copy button; hide mdBook's. */
+.os-shell-container pre > .buttons {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .os-shell-container pre {
+    padding: 1.2rem;
+    font-size: 1.3rem;
+  }
+}

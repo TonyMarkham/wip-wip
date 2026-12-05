@@ -1,23 +1,69 @@
 [workspace]
 members               = [
-    "crates/wip"
+    "crates/wip",
+    "crates/wip-wip",
+    "crates/wip-wip-server",
+    "crates/wip-wip-socket",
 ]
 resolver              = "3"
 
 [workspace.package]
 version               = "0.1.0"
 edition               = "2024"
+rust-version          = "1.100"
 license               = "MIT"
 repository            = "https://github.com/TonyMarkham/wip-wip"
 
 [workspace.dependencies]
+wip-wip-socket        = { path = "crates/wip-wip-socket" }
+
+axum                  = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+bytes                 = { version = "1.12.2" }
+clap                  = { version = "4.6.10", features = ["derive"] }
 error-location        = { version = "0.1.0" }
+http                  = { version = "1.6.0" }
+http-body-util        = { version = "0.1.5" }
+hyper                 = { version = "1.13.0", features = ["client", "http1"] }
+hyper-util            = { version = "0.1.21", features = ["tokio"] }
+# ring instead of the default aws-lc-rs, which needs NASM to build on Windows.
+russh                 = { version = "0.66.0", default-features = false, features = ["ring", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+serde                 = { version = "1.0.229", features = ["derive"] }
+serde_json            = { version = "1.0.154" }
 thiserror             = { version = "2.0.21" }
+tokio                 = { version = "1.54.1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "time"] }
+toml                  = { version = "1.2.3" }
+tracing               = { version = "0.1.44" }
+tracing-subscriber    = { version = "0.3.23", features = ["env-filter"] }
 
 [workspace.lints.clippy]
+correctness           = { level = "deny", priority = -1 }
+suspicious            = { level = "warn", priority = -1 }
+style                 = { level = "warn", priority = -1 }
+complexity            = { level = "warn", priority = -1 }
+perf                  = { level = "warn", priority = -1 }
 unwrap_used           = "deny"
 expect_used           = "deny"
 panic                 = "deny"
 
 [workspace.lints.rust]
 unused_must_use       = "deny"
+unexpected_cfgs       = "warn"
+
+[profile.release]
+opt-level             = 3
+lto                   = "fat"
+codegen-units         = 1
+panic                 = "abort"
+strip                 = true
+
+[profile.bench]
+inherits              = "release"
+debug                 = true
+strip                 = false
+
+[profile.dev]
+opt-level             = 0
+debug                 = true
+
+[profile.dev.package."*"]
+opt-level             = 3

@@ -1,0 +1,229 @@
+/*
+ * Source blocks for mdBook.
+ *
+ * source.js wraps every `source` code block in a container with a header:
+ * collapse chevron, icon, label and copy button. A whole file or a snippet
+ * gets the teal header, lines to append get the lavender one, and a block
+ * with a problem gets a red one. Override any --source-* property in a book's
+ * own stylesheet to change the colours or the corner radius.
+ *
+ * The body keeps mdBook's syntax highlighting. Its background follows the
+ * mdBook theme: light by default, dark under the coal, navy and ayu themes,
+ * whose highlighting is meant for a dark background.
+ */
+
+:root {
+  --source-radius: 1.2rem;
+  --source-background: #f6f8fa;
+
+  --source-file-header: #b9ddd6;
+  --source-file-header-text: #0d4a44;
+  --source-file-border: #7fbfb3;
+  --source-file-hover: #a3d2c9;
+
+  --source-append-header: #d9d0f0;
+  --source-append-header-text: #3b2d6b;
+  --source-append-border: #a99bd1;
+  --source-append-hover: #c8bce8;
+
+  --source-invalid: #ee0000;
+  --source-invalid-background: #edf2f7;
+}
+
+html.coal,
+html.navy {
+  --source-background: #1d1f21;
+}
+
+html.ayu {
+  --source-background: #191f26;
+}
+
+.source-container {
+  max-width: 100%;
+  margin-block: 1.6rem;
+}
+
+/* A whole file and a snippet share the teal header. */
+.source-container--file,
+.source-container--snippet {
+  --source-header: var(--source-file-header);
+  --source-header-text: var(--source-file-header-text);
+  --source-border: var(--source-file-border);
+  --source-hover: var(--source-file-hover);
+}
+
+.source-container--append {
+  --source-header: var(--source-append-header);
+  --source-header-text: var(--source-append-header-text);
+  --source-border: var(--source-append-border);
+  --source-hover: var(--source-append-hover);
+}
+
+/* A block with an unknown mode, more than one path or mode, or an append with
+   no path. */
+.source-container--invalid {
+  --source-header: var(--source-invalid-background);
+  --source-header-text: var(--source-invalid);
+  --source-border: var(--source-invalid);
+  --source-hover: var(--source-invalid-background);
+}
+
+.source-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: stretch;
+  justify-content: space-between;
+  border: 1px solid var(--source-border);
+  border-bottom: 0;
+  border-radius: var(--source-radius) var(--source-radius) 0 0;
+  background: var(--source-header);
+  color: var(--source-header-text);
+}
+
+.source-container.is-collapsed .source-header {
+  border-bottom-width: 1px;
+  border-radius: var(--source-radius);
+}
+
+.source-heading {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.source-toggle,
+.source-copy {
+  min-height: 4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.source-toggle {
+  display: grid;
+  flex: none;
+  width: 4rem;
+  padding: 0;
+  place-items: center;
+  border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  /* Inside the header's 1px border, so the hover background follows its
+     rounded corner. */
+  border-top-left-radius: calc(var(--source-radius) - 1px);
+}
+
+.source-container.is-collapsed .source-toggle {
+  border-bottom-left-radius: calc(var(--source-radius) - 1px);
+}
+
+.source-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-inline-start: 1.2rem;
+}
+
+.source-icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.source-label {
+  display: inline-flex;
+  min-width: 0;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.8rem 1.2rem 0.8rem 0.8rem;
+  font-size: 1.3rem;
+}
+
+/* "Source" and "Append to". A path is never uppercased, and neither is an
+   error, which can quote what the author wrote. */
+.source-label--caps,
+.source-mode {
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.source-label--error {
+  font-weight: 700;
+}
+
+.source-mode {
+  flex: none;
+  font-size: 1.15rem;
+}
+
+.source-container--invalid .source-label {
+  padding-inline-start: 1.2rem;
+}
+
+.source-path {
+  overflow: hidden;
+  font-family: var(--mono-font, ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-copy {
+  display: inline-flex;
+  flex: none;
+  gap: 0.8rem;
+  align-items: center;
+  padding-inline: 1.2rem;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-right-radius: calc(var(--source-radius) - 1px);
+}
+
+.source-container.is-collapsed .source-copy {
+  border-bottom-right-radius: calc(var(--source-radius) - 1px);
+}
+
+.source-toggle:hover,
+.source-toggle:focus-visible,
+.source-copy:hover,
+.source-copy:focus-visible {
+  background: var(--source-hover);
+}
+
+.source-container pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 1.6rem 2.4rem;
+  overflow-x: auto;
+  border: 1px solid var(--source-border);
+  border-top: 0;
+  border-radius: 0 0 var(--source-radius) var(--source-radius);
+  background: var(--source-background);
+  font-size: 1.4rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+/* Keep the highlighting colours; only the background moves to the pre. */
+.source-container pre > code {
+  padding: 0;
+  background: transparent !important;
+}
+
+/* The header has its own copy button; hide mdBook's. */
+.source-container pre > .buttons {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .source-container pre {
+    padding: 1.2rem;
+    font-size: 1.3rem;
+  }
+}
