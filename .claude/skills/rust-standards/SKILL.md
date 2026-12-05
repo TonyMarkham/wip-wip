@@ -10,7 +10,9 @@ description: Comprehensive Rust coding guidelines. Use when writing, reviewing, 
 - One type per file. The file is named after the type, and holds the
   free functions and constants that exist only for that type.
 - Related types go in a module directory. Its `mod.rs` holds only the
-  module's docs, its `mod` declarations and its re-exports.
+  module's docs, its `mod` declarations and its re-exports. The one
+  exception is `src/error/mod.rs`, which holds the error enum (see
+  *Errors*).
 - Modules are split by concern, and files stay small. `main.rs` stays
   thin: module declarations, re-exports, argument parsing, config
   loading and dispatch. When a module does more than its name promises,
@@ -54,18 +56,110 @@ description: Comprehensive Rust coding guidelines. Use when writing, reviewing, 
 - No `unwrap()`, `expect()` or `panic!` outside tests. The workspace
   lints deny `unwrap_used`, `expect_used`, `panic` and `unused_must_use`,
   and `clippy.toml` sets `allow-unwrap-in-tests = true`.
-- Each crate has a `thiserror` error enum and a crate-local `Result<T>`
-  alias. Each variant carries a message and an `ErrorLocation`, set by
-  one `#[track_caller]` constructor per variant, so every error reports
+- Never use `anyhow`, anywhere. Binaries use their own error enum too.
+- Every crate, binary or library, has its own error enum, built with
+  `thiserror` and the `error-location` crate. Both are declared in
+  `[workspace.dependencies]` and used with `{ workspace = true }`:
+
+  ```toml
+  [workspace.dependencies]
+  error-location        = { version = "0.1.0" }
+  thiserror             = { version = "2.0.21" }
+  ```
+
+- The enum lives in `src/error/mod.rs`, and the crate's `Result<T>`
+  alias in `src/error/result.rs`. Nothing else goes in `src/error/`.
+- Every variant has exactly two fields, `message: String` and
+  `location: ErrorLocation`, and the Display format
+  `"[<Variant> Error]: {message} {location}"`, so `Io` prints
+  `[Io Error]: ...`. Name each variant after the kind of failure it
+  reports. Never add `#[from]` or `#[source]` fields: the source error
+  goes into the message instead.
+- Each variant has one constructor, named after the variant in
+  snake_case, that is `#[track_caller]` and `pub(crate)`, takes the
+  message, and records the caller's location. Code never builds a
+  variant directly; it calls the constructor, so every error reports
   where it was raised.
-- External errors are converted where they occur, with `map_err`. The
-  message names the operation and the failing path, offset or input.
+- The enum, each variant, each field and the `Result` alias have doc
+  comments, so library crates pass `#![deny(missing_docs)]`.
+
+  `src/error/mod.rs`:
+
+  ```rust
+  pub mod result;
+
+  use error_location::ErrorLocation;
+
+  /// Every error this crate reports.
+  #[derive(Debug, thiserror::Error)]
+  pub enum Error {
+      /// Reading or writing a file or directory failed.
+      #[error("[Io Error]: {message} {location}")]
+      Io {
+          /// What failed, followed by the source error.
+          message: String,
+          /// Where the error was raised.
+          location: ErrorLocation,
+      },
+  }
+
+  impl Error {
+      /// Builds [`Error::Io`], recording the caller's location.
+      #[track_caller]
+      pub(crate) fn io(message: String) -> Self {
+          Self::Io {
+              message,
+              location: ErrorLocation::from(std::panic::Location::caller()),
+          }
+      }
+  }
+  ```
+
+  `src/error/result.rs`:
+
+  ```rust
+  /// The result of every fallible function in this crate.
+  pub type Result<T> = std::result::Result<T, crate::error::Error>;
+  ```
+
+- The crate root (`main.rs` or `lib.rs`) re-exports both, prefixed
+  with the crate's name in PascalCase, and the rest of the crate uses
+  those names. For a crate named `wip`, the root has
+
+  ```rust
+  pub use crate::error::{Error as WipError, result::Result as WipResult};
+  ```
+
+  and other modules import them with `use crate::{WipError, WipResult};`.
+
+- External errors are converted where they occur, with `map_err` and
+  the constructor, then propagated with `?`. The message is
+  `failed to <operation>: {e}`, naming the operation and the failing
+  path, offset or input, followed by the source error's Display:
+
+  ```rust
+  let dir = env::current_dir()
+      .map_err(|e| WipError::io(format!("failed to read the current directory: {e}")))?;
+  ```
+
   Helpers never take a hand-written "context" string: the location is
   recorded automatically.
-- `anyhow` is used only at a binary's top level, never in library code.
-- `main` calls `fn run() -> Result<()>`. On an error it prints it with
-  `eprintln!("{e}")` (Display, not Debug) and exits with code 1.
-- Propagate with `?` once the error is converted.
+- `main` returns `ExitCode` and calls `fn run() -> WipResult<()>`. On
+  an error it prints it with `eprintln!("{e}")` (Display, not Debug)
+  and returns `ExitCode::FAILURE`:
+
+  ```rust
+  fn main() -> ExitCode {
+      match run() {
+          Ok(()) => ExitCode::SUCCESS,
+          Err(e) => {
+              eprintln!("{e}");
+              ExitCode::FAILURE
+          }
+      }
+  }
+  ```
+
 - Error messages start in lowercase and have no trailing punctuation.
 - Never ignore an error silently.
 
@@ -284,7 +378,8 @@ description: Comprehensive Rust coding guidelines. Use when writing, reviewing, 
 - Record structured fields, not values formatted into the message.
 - Attach context with `#[tracing::instrument]` and spans.
 - Use levels on purpose, filtered with `EnvFilter` / `RUST_LOG`.
-- Log each error once, with its full source chain. Never log secrets or
+- Log each error once, with its Display (`{e}`), which already holds the
+  source error and the location. Never log secrets or
   personal data.
 
 ## Comments and docs
