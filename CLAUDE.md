@@ -18,6 +18,9 @@ git-ops, and for prototyping features before they get a UX.
 - **Write project files only when asked.** Otherwise show the code in
   chat; Tony applies it.
 - **Don't save memories.**
+- **No question buttons.** Never use the AskUserQuestion tool, and never
+  end a message with a question on a line of its own, which the app turns
+  into buttons. Ask questions in ordinary sentences inside the message.
 - **No byline on commits.** Commit messages never carry a
   `Co-Authored-By` line or any other attribution.
 
