@@ -27,10 +27,13 @@ opened.
 2. Runs `uname -m` in the distro and stops unless it prints `x86_64`.
 3. Reads `target\x86_64-unknown-linux-musl\release\wip-server` from the
    workspace and hashes it. The build is installed at
-   `~/.wip/server/<hash>/wip-server` in the distro, unless it is already there.
+   `~/.local/share/wip-wip/server/<hash>/wip-server` in the distro, unless it
+   is already there.
 4. Starts `wip-server proxy` in the distro through `wsl.exe`. If no server is
-   listening on `~/.wip/server/<hash>/wip-server.sock`, the proxy starts
-   `wip-server serve` in the background and waits up to 5 seconds for it.
+   listening on `$XDG_RUNTIME_DIR/wip-wip/server/<hash>/wip-server.sock`, the
+   proxy starts `wip-server serve` in the background and waits up to 5 seconds
+   for it. The server logs to
+   `~/.local/state/wip-wip/server/<hash>/wip-server.log`.
 5. Sends one /health request through the proxy's stdin, reads the answer from
    its stdout, closes the proxy and prints the result.
 

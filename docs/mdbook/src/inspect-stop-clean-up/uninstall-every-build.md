@@ -19,13 +19,15 @@
 
 > [!CAUTION]
 >
-> This deletes every installed build and its log. It cannot be undone.
+> This deletes every installed build, its log and its socket. It cannot be
+> undone.
 
 ```bash shell-linux
 {
   pkill -f '[w]ip-server serve'
   while pgrep -f '[w]ip-server serve' > /dev/null; do sleep 0.1; done
-  rm -rf ~/.wip/server
+  rm -rf ~/.local/share/wip-wip/server ~/.local/state/wip-wip/server
+  [ -n "$XDG_RUNTIME_DIR" ] && rm -rf "$XDG_RUNTIME_DIR/wip-wip/server"
   echo 'PASS: the server is uninstalled'
 }
 ```

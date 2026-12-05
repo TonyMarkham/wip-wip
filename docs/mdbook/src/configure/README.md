@@ -88,8 +88,9 @@ then press Enter.
 
 > [!WHY]
 >
-> The server started by the proxy logs at `info` to `wip-server.log`. This
-> finds the installed folder whose `wip-server` matches the one in `target/`,
+> The server started by the proxy logs at `info` to `wip-server.log`, in
+> `~/.local/state/wip-wip/server/<hash>/`. This finds the installed folder
+> whose `wip-server` matches the one in `target/`,
 > stops that server, and runs it again in this window with `RUST_LOG=debug`.
 > The next `connect` through the proxy finds this server instead of starting
 > one.
@@ -103,7 +104,7 @@ then press Enter.
 
 ```bash shell-linux
 {
-  BUILD_DIR=$(for d in ~/.wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
+  BUILD_DIR=$(for d in ~/.local/share/wip-wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
   if [ -z "$BUILD_DIR" ]; then
     echo 'FAIL: the current build is not installed in this distro; connect first'
   else

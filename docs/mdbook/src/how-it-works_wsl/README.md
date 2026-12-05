@@ -35,7 +35,7 @@ wip-client           On Windows. The program you run.
 wsl.exe              On Windows. Carries messages into and out of the distro.
    |
 wip-server proxy     In the distro. Passes messages to and from the server.
-   |  ~/.wip/server/<code>/wip-server.sock
+   |  $XDG_RUNTIME_DIR/wip-wip/server/<code>/wip-server.sock
 wip-server serve     In the distro. Answers, and stays running afterwards.
 ```
 
@@ -112,11 +112,12 @@ is a hash, made with Rust's `DefaultHasher`. A changed file gives a different
 code. The code names the folder the server goes in, inside the distro:
 
 ```text
-~/.wip/server/<16-character code>/wip-server
+~/.local/share/wip-wip/server/<16-character code>/wip-server
 ```
 
 Next, it asks the distro whether a ready-to-run server is already in that
-folder, with `test -x .wip/server/<code>/wip-server`. The answer comes back as
+folder, with `test -x .local/share/wip-wip/server/<code>/wip-server`. The
+answer comes back as
 an exit code, a number a program hands back when it finishes. `0` means yes,
 and the client logs `server already installed`. `1` means no. Any other number
 is treated as an error.
@@ -174,7 +175,7 @@ The client starts the proxy in the distro with this command, and does not
 wait for it to finish:
 
 ```text
-wsl.exe --distribution <name> --cd ~ --exec .wip/server/<code>/wip-server proxy
+wsl.exe --distribution <name> --cd ~ --exec .local/share/wip-wip/server/<code>/wip-server proxy
 ```
 
 `wsl.exe` gives the client two channels to the proxy: one to send into, the
@@ -192,18 +193,31 @@ out comes back to the client.
 
 ### 6. The go-between finds the server, or starts it
 
-The proxy works out its folder from where its own program file is. Two files
-sit beside it in that folder:
+The proxy takes the build's code from the name of the folder its own program
+file is in, and works out two more locations from it:
 
 - `wip-server.sock`, the socket: a special file that works like a private
   phone line between two programs in the same distro. The server listens on
-  it, and the proxy calls it.
-- `wip-server.log`, the server's log.
+  it, and the proxy calls it. It is in
+  `$XDG_RUNTIME_DIR/wip-wip/server/<code>/`. `$XDG_RUNTIME_DIR` is your
+  runtime folder, usually `/run/user/<user id>`, which is held in memory and
+  emptied when the distro stops. If it is not set to a full path, the socket
+  goes next to the program file instead, and a warning is logged.
+- `wip-server.log`, the server's log, in
+  `~/.local/state/wip-wip/server/<code>/`.
+
+> [!WHY]
+>
+> These follow the XDG Base Directory standard that Linux programs share:
+> installed files go in `~/.local/share`, logs in `~/.local/state`, and files
+> that matter only while a program runs, such as sockets, in the runtime
+> folder.
 
 The proxy calls the server through the socket. If no server answers, it
 starts one:
 
-1. It opens `wip-server.log` to add to it, creating it if it is not there.
+1. It creates the log's folder if it is missing, and opens `wip-server.log`
+   to add to it, creating it if it is not there.
 2. It logs `starting the server`, and starts `wip-server serve` from the same
    folder. The server's input and output are connected to nothing, its log
    lines and errors are added to the end of `wip-server.log`, and it is put in
@@ -221,16 +235,24 @@ starts one:
 
 ### 7. The server takes the call
 
-When the server starts, it looks for a socket file. If there is one and
+When the server starts, it creates the socket's folder if it is missing, and
+looks for a socket file. If there is one and
 another server answers on it, this server stops with `[Startup Error]`,
 because that folder already has a server running. If there is one but nobody
 answers, it was left behind by a server that has since stopped: the server
 logs `removing a stale socket` and deletes it.
 
-It then opens the socket for calls, logs `listening` with the socket's
-location and its version, and takes calls for as long as it runs. It handles
-each call on its own, side by side with the others, so several clients can be
-connected at once, each through its own proxy.
+It then opens the socket for calls, sets the socket's sticky bit, logs
+`listening` with the socket's location and its version, and takes calls for
+as long as it runs. It handles each call on its own, side by side with the
+others, so several clients can be connected at once, each through its own
+proxy.
+
+> [!WHY]
+>
+> The XDG standard allows files in the runtime folder to be cleaned up from
+> time to time, but not a file whose sticky bit is set. So the socket of a
+> server that runs for a long time is not removed from under it.
 
 ### 8. The client asks whether the server is working
 
@@ -334,7 +356,7 @@ log line goes to the second output:
 | --- | --- | --- |
 | `wip-client` | The result: the `/health` line, or one `connect` line per distro. | Its log lines and errors. |
 | `wip-server proxy` | Only the server's answers. | Its log lines and errors, shown in your window. |
-| `wip-server serve` | Nothing. | Its log lines and errors, added to `wip-server.log` in the build's folder. |
+| `wip-server serve` | Nothing. | Its log lines and errors, added to `wip-server.log` in `~/.local/state/wip-wip/server/<code>/`. |
 
 How much each program logs is set by an environment setting called
 `RUST_LOG`. When it is not set, each logs at the normal level, `info`.
@@ -351,10 +373,10 @@ server's more detailed `debug` lines.
 | --- | --- |
 | `wsl.exe --list --quiet` | On every connect. |
 | `… --exec uname -m` | On every connect. |
-| `… --exec test -x .wip/server/<code>/wip-server` | On every connect. |
+| `… --exec test -x .local/share/wip-wip/server/<code>/wip-server` | On every connect. |
 | `… --exec wslpath -u <path>` | Only when the build is not installed. |
 | `… --exec sh -c <script> wip-install <source> <destination>` | Only when the build is not installed. |
-| `… --exec .wip/server/<code>/wip-server proxy` | On every connect, and kept running until the client closes its input. |
+| `… --exec .local/share/wip-wip/server/<code>/wip-server proxy` | On every connect, and kept running until the client closes its input. |
 
 With `RUST_LOG` set to `debug`, the client logs each of these in full, as
 `running` for the ones it waits to finish, and as `spawning` for the proxy,

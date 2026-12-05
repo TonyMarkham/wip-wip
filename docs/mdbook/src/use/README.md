@@ -63,8 +63,9 @@ named when it printed `PASS`.
 > [!EXPECTED]
 >
 > The client checks the name, checks that `uname -m` in the distro is
-> `x86_64`, installs the server at `~/.wip/server/<hash>/wip-server` if it is
-> not already there, starts the proxy, and calls /health.
+> `x86_64`, installs the server at
+> `~/.local/share/wip-wip/server/<hash>/wip-server` if it is not already
+> there, starts the proxy, and calls /health.
 >
 > On stderr, `INFO` lines from the client: `installing the server` and
 > `copying into the distro` the first time a build is installed, or

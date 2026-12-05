@@ -6,6 +6,22 @@ pub const BUILD_ID_HEX_DIGITS: usize = 16;
 /// The folder, relative to the distro user's home, that holds one folder per installed build.
 pub const INSTALL_ROOT: &str = ".local/share/wip-wip/server";
 
+/// The folder, relative to the distro user's home, that holds one log folder per installed build.
+pub const LOG_ROOT: &str = ".local/state/wip-wip/server";
+
+/// The environment variable that holds the distro user's home folder.
+pub const HOME_VAR: &str = "HOME";
+
+/// The environment variable that holds the user's runtime folder, for files that only matter
+/// while the server runs.
+pub const RUNTIME_DIR_VAR: &str = "XDG_RUNTIME_DIR";
+
+/// The folder, relative to the runtime folder, that holds one socket folder per installed build.
+pub const RUNTIME_ROOT: &str = "wip-wip/server";
+
+/// The sticky bit. On a file in the runtime folder, it stops periodic clean-up from removing it.
+pub const STICKY_BIT: u32 = 0o1000;
+
 /// The server binary's file name, locally and in the distro.
 pub const SERVER_BINARY_NAME: &str = "wip-server";
 
@@ -31,8 +47,8 @@ pub const NEW_PROCESS_GROUP: i32 = 0;
 /// The name of each connection's thread, shown in panics and debuggers.
 pub const CONNECTION_THREAD_NAME: &str = "wip-server-connection";
 
-/// The file name of the server's Unix socket, in the folder that holds the binary.
+/// The file name of the server's Unix socket, in its build's folder under [`RUNTIME_ROOT`].
 pub const SOCKET_FILE_NAME: &str = "wip-server.sock";
 
-/// The file name of the server's log, in the folder that holds the binary.
+/// The file name of the server's log, in its build's folder under [`LOG_ROOT`].
 pub const LOG_FILE_NAME: &str = "wip-server.log";

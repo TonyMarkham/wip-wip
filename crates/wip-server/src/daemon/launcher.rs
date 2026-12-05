@@ -3,7 +3,7 @@ use crate::{WipServerError, WipServerResult, daemon::ServerPaths};
 use wip_constants::{NEW_PROCESS_GROUP, POLL_INTERVAL, SERVE_SUBCOMMAND, START_TIMEOUT};
 
 use std::{
-    fs::OpenOptions,
+    fs::{self, OpenOptions},
     os::unix::{net::UnixStream, process::CommandExt},
     process::{Child, Command, Stdio},
     thread,
@@ -82,6 +82,14 @@ impl Launcher {
     /// with its stderr appended to the log. It keeps running after the proxy exits.
     fn start_server(&self) -> WipServerResult<Child> {
         let log_path = self.paths.log();
+        if let Some(log_dir) = log_path.parent() {
+            fs::create_dir_all(log_dir).map_err(|e| {
+                WipServerError::io(format!(
+                    "failed to create the server log folder {}: {e}",
+                    log_dir.display()
+                ))
+            })?;
+        }
         let log = OpenOptions::new()
             .create(true)
             .append(true)

@@ -14,12 +14,12 @@
 
 > [!NOTE]
 >
-> The socket file stays behind. The next server started from that folder
-> removes it and logs `removing a stale socket`.
+> The socket file stays behind until the distro stops. The next server
+> started for that build removes it and logs `removing a stale socket`.
 
 ```bash shell-linux
 {
-  BUILD_DIR=$(for d in ~/.wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
+  BUILD_DIR=$(for d in ~/.local/share/wip-wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
   if [ -z "$BUILD_DIR" ]; then
     echo 'FAIL: the current build is not installed in this distro'
   else

@@ -5,9 +5,19 @@
 > Find the installed server and read its log.
 
 The server keeps running after the client exits. Each build is installed in
-its own folder, `~/.wip/server/<hash>/`, named after a hash of the binary.
-The server's socket, `wip-server.sock`, and its log, `wip-server.log`, sit next
-to the binary in that folder.
+its own folder, `~/.local/share/wip-wip/server/<hash>/`, named after a hash of
+the binary. The server's log and socket are in folders named after the same
+hash:
+
+| File | Folder |
+| --- | --- |
+| `wip-server`, the binary | `~/.local/share/wip-wip/server/<hash>/` |
+| `wip-server.log`, the log | `~/.local/state/wip-wip/server/<hash>/` |
+| `wip-server.sock`, the socket | `$XDG_RUNTIME_DIR/wip-wip/server/<hash>/` |
+
+`$XDG_RUNTIME_DIR` is your runtime folder, usually `/run/user/<user id>`. It
+is held in memory and emptied when the distro stops. If it is not set, the
+socket goes next to the binary instead, and the server logs a warning.
 
 There is no stop command in the POC. Servers and folders from old builds are
 not cleaned up automatically: a rebuilt server is installed into a new folder
@@ -34,21 +44,23 @@ builds, finds the current build for itself: the installed folder whose
 
 ```bash shell-linux
 {
-  BUILD_DIR=$(for d in ~/.wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
+  BUILD_DIR=$(for d in ~/.local/share/wip-wip/server/*/; do cmp -s "${d}wip-server" target/x86_64-unknown-linux-musl/release/wip-server && echo "${d%/}"; done)
   if [ -z "$BUILD_DIR" ]; then
     echo 'FAIL: the current build is not installed in this distro; connect first'
   else
+    HASH=$(basename "$BUILD_DIR")
+    SOCKET_DIR=${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/wip-wip/server/$HASH}
     echo "$BUILD_DIR"
-    ls -l "$BUILD_DIR"
-    cat "$BUILD_DIR/wip-server.log"
+    ls -l "$BUILD_DIR/wip-server" "${SOCKET_DIR:-$BUILD_DIR}/wip-server.sock"
+    cat ~/.local/state/wip-wip/server/"$HASH"/wip-server.log
   fi
 }
 ```
 
 > [!EXPECTED]
 >
-> The build folder's path; its files: `wip-server`, `wip-server.log`, and
-> `wip-server.sock`, whose mode starts with `s`; then the log. The log has an
+> The build folder's path; then `wip-server`, and `wip-server.sock`, whose
+> mode starts with `s` and ends with `t`; then the log. The log has an
 > `INFO` line `listening`, with the socket path and version, for each start,
 > preceded by `removing a stale socket` when a previous server left its
 > socket behind.
@@ -57,7 +69,7 @@ builds, finds the current build for itself: the installed folder whose
 
 ```bash shell-linux
 {
-  ls -lt ~/.wip/server/ 2> /dev/null || echo 'No build is installed'
+  ls -lt ~/.local/share/wip-wip/server/ 2> /dev/null || echo 'No build is installed'
   pgrep -af '[w]ip-server serve' || echo 'No server is running'
 }
 ```
