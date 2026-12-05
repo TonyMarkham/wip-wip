@@ -3,3 +3,6 @@
 
 # Rust
 target/
+
+# mdbook
+docs/mdbook/book/
