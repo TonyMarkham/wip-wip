@@ -1,14 +1,8 @@
 use crate::{DistroName, WipTransportResult, wsl_command::WslCommand};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{LIST_FLAG, QUIET_FLAG};
 
 use std::slice;
-
-/// Lists the installed distros.
-const LIST_FLAG: &str = "--list";
-
-/// Prints only the distro names, one per line, with no header and no default marker.
-const QUIET_FLAG: &str = "--quiet";
 
 /// The WSL distros installed for the current Windows user, in the order `wsl.exe --list` prints
 /// them.

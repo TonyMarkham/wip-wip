@@ -2,41 +2,12 @@ use crate::{
     DistroName, ProxyStream, WipTransportError, WipTransportResult, wsl_command::WslCommand,
 };
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{
+    INSTALL_SCRIPT, INSTALL_SCRIPT_NAME, PROXY_SUBCOMMAND, SH, SH_COMMAND_FLAG, TEST,
+    TEST_EXECUTABLE_FLAG, VERBATIM_PREFIX, WSLPATH, WSLPATH_TO_LINUX_FLAG,
+};
 
 use std::{fs, path::Path};
-
-/// Converts a Windows path to the path of the same file inside the distro.
-const WSLPATH: &str = "wslpath";
-
-/// Makes `wslpath` convert a Windows path to a Linux path.
-const WSLPATH_TO_LINUX_FLAG: &str = "-u";
-
-/// The prefix `std::fs::canonicalize` puts on Windows paths. `wslpath` does not understand it.
-const VERBATIM_PREFIX: &str = r"\\?\";
-
-/// The shell that runs [`INSTALL_SCRIPT`].
-const SH: &str = "sh";
-
-/// Makes `sh` run the script given as its next argument.
-const SH_COMMAND_FLAG: &str = "-c";
-
-/// Copies `$1` to `$2`, creating `$2`'s folder first. The file is copied to a temporary name,
-/// made executable and then renamed, so `$2` never exists half written.
-const INSTALL_SCRIPT: &str = r#"set -e; mkdir -p "$(dirname "$2")"; cp -f "$1" "$2.tmp"; chmod 755 "$2.tmp"; mv -f "$2.tmp" "$2""#;
-
-/// The name [`INSTALL_SCRIPT`] runs under (its `$0`), shown in its error messages.
-const INSTALL_SCRIPT_NAME: &str = "wip-install";
-
-/// Checks a file's properties through its exit code.
-const TEST: &str = "test";
-
-/// Makes `test` check that a file exists and is executable.
-const TEST_EXECUTABLE_FLAG: &str = "-x";
-
-/// The server subcommand that relays stdio to the server's Unix socket. It must match the
-/// `proxy` subcommand of `wip-server`.
-const PROXY_SUBCOMMAND: &str = "proxy";
 
 /// One WSL distro, reached through `wsl.exe`.
 ///

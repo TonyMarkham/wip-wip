@@ -1,17 +1,16 @@
 use crate::{Envelope, WipProtoError, WipProtoResult};
 
-// ---------------------------------------------------------------------------------------------- //
-
-use std::io::{ErrorKind, Read, Write};
+use wip_constants::{LEN_PREFIX_LEN, MAX_FRAME_LEN};
 
 use prost::Message;
+use std::io::{ErrorKind, Read, Write};
 
-/// The largest encoded [`Envelope`] a frame may carry, in bytes. A length prefix above this is
-/// rejected before any memory is allocated for the frame.
-pub const MAX_FRAME_LEN: u32 = 16 * 1024 * 1024;
-
-/// The size of a frame's length prefix: one little-endian `u32`.
-const LEN_PREFIX_LEN: usize = size_of::<u32>();
+// /// The largest encoded [`Envelope`] a frame may carry, in bytes. A length prefix above this is
+// /// rejected before any memory is allocated for the frame.
+// pub const MAX_FRAME_LEN: u32 = 16 * 1024 * 1024;
+//
+// /// The size of a frame's length prefix: one little-endian `u32`.
+// const LEN_PREFIX_LEN: usize = size_of::<u32>();
 
 /// Reads and writes length-prefixed [`Envelope`] frames on a byte stream.
 ///

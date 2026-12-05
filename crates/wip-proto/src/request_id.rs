@@ -1,7 +1,5 @@
 use crate::WipProtoError;
 
-// ---------------------------------------------------------------------------------------------- //
-
 use std::{fmt, num::NonZeroU64};
 
 /// The id of a request, carried in [`Envelope::id`](crate::Envelope::id). A response carries the

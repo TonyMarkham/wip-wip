@@ -12,6 +12,7 @@ thiserror      = { workspace = true }
 # The relay needs Unix sockets, so only Unix builds use these.
 [target.'cfg(unix)'.dependencies]
 tracing        = { workspace = true }
+wip-constants  = { workspace = true }
 
 [lints]
 workspace      = true

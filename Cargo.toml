@@ -1,6 +1,7 @@
 [workspace]
 members               = [
     "crates/wip-client",
+    "crates/wip-constants",
     "crates/wip-proto",
     "crates/wip-proxy",
     "crates/wip-server",
@@ -23,6 +24,8 @@ protox                = { version = "0.10.0" }
 thiserror             = { version = "2.0.21" }
 tracing               = { version = "0.1.44" }
 tracing-subscriber    = { version = "0.3.23", features = ["env-filter"] }
+
+wip-constants         = { path = "crates/wip-constants" }
 wip-proto             = { path = "crates/wip-proto" }
 wip-proxy             = { path = "crates/wip-proxy" }
 wip-transport         = { path = "crates/wip-transport" }

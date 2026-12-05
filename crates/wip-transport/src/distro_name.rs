@@ -1,7 +1,5 @@
 use crate::{WipTransportError, WipTransportResult};
 
-// ---------------------------------------------------------------------------------------------- //
-
 use std::{fmt, str::FromStr};
 
 /// The name of a WSL distro, as `wsl.exe --list` prints it and `wsl.exe --distribution` takes it.

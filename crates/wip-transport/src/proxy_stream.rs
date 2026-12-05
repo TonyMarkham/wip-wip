@@ -1,7 +1,5 @@
 use crate::{WipTransportError, WipTransportResult};
 
-// ---------------------------------------------------------------------------------------------- //
-
 use std::{
     io::{self, Read, Write},
     process::{Child, ChildStdin, ChildStdout},

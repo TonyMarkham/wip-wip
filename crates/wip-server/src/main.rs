@@ -15,12 +15,11 @@ pub use crate::error::{Error as WipServerError, result::Result as WipServerResul
 
 use crate::args::{CliArgs, Command};
 
+use clap::Parser;
 use std::{
     io::{self, IsTerminal},
     process::ExitCode,
 };
-
-use clap::Parser;
 use tracing_subscriber::{EnvFilter, filter::LevelFilter};
 
 fn main() -> ExitCode {

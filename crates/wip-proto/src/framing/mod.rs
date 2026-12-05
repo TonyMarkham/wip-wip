@@ -5,4 +5,4 @@ mod framed_stream;
 
 // ---------------------------------------------------------------------------------------------- //
 
-pub use crate::framing::framed_stream::{FramedStream, MAX_FRAME_LEN};
+pub use crate::framing::framed_stream::FramedStream;

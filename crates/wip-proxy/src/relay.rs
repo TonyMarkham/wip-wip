@@ -1,6 +1,6 @@
 use crate::{WipProxyError, WipProxyResult};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{BUFFER_LEN, UPSTREAM_THREAD_NAME};
 
 use std::{
     io::{self, ErrorKind, Read, Write},
@@ -8,12 +8,6 @@ use std::{
     os::unix::net::UnixStream,
     thread,
 };
-
-/// The size of the buffer each copy direction reads into, in bytes.
-const BUFFER_LEN: usize = 16 * 1024;
-
-/// The name of the thread that copies stdin to the socket, shown in panics and debuggers.
-const UPSTREAM_THREAD_NAME: &str = "wip-proxy-stdin";
 
 /// Copies raw bytes between this process's stdio and a connected Unix socket, without
 /// interpreting them.

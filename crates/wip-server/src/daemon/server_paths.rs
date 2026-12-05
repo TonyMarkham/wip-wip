@@ -1,17 +1,11 @@
 use crate::{WipServerError, WipServerResult};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{LOG_FILE_NAME, SOCKET_FILE_NAME};
 
 use std::{
     env,
     path::{Path, PathBuf},
 };
-
-/// The file name of the server's Unix socket, in the folder that holds the binary.
-const SOCKET_FILE_NAME: &str = "wip-server.sock";
-
-/// The file name of the server's log, in the folder that holds the binary.
-const LOG_FILE_NAME: &str = "wip-server.log";
 
 /// Where the running binary, its socket and its log are.
 ///

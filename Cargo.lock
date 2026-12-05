@@ -734,9 +734,14 @@ dependencies = [
  "thiserror",
  "tracing",
  "tracing-subscriber",
+ "wip-constants",
  "wip-proto",
  "wip-transport",
 ]
+
+[[package]]
+name = "wip-constants"
+version = "0.1.0"
 
 [[package]]
 name = "wip-proto"
@@ -747,6 +752,7 @@ dependencies = [
  "prost-build",
  "protox",
  "thiserror",
+ "wip-constants",
 ]
 
 [[package]]
@@ -756,6 +762,7 @@ dependencies = [
  "error-location",
  "thiserror",
  "tracing",
+ "wip-constants",
 ]
 
 [[package]]
@@ -767,6 +774,7 @@ dependencies = [
  "thiserror",
  "tracing",
  "tracing-subscriber",
+ "wip-constants",
  "wip-proto",
  "wip-proxy",
 ]
@@ -778,4 +786,5 @@ dependencies = [
  "error-location",
  "thiserror",
  "tracing",
+ "wip-constants",
 ]

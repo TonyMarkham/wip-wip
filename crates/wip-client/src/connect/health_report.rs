@@ -1,7 +1,5 @@
 use crate::WipClientError;
 
-// ---------------------------------------------------------------------------------------------- //
-
 use wip_proto::{HealthResponse, HealthStatus};
 
 use std::fmt;

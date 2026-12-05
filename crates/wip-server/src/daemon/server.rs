@@ -3,16 +3,13 @@ use crate::{
     daemon::{Connection, ServerPaths},
 };
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{CONNECTION_THREAD_NAME, SERVER_VERSION};
 
 use std::{
     fs,
     os::unix::net::{UnixListener, UnixStream},
     thread,
 };
-
-/// The name of each connection's thread, shown in panics and debuggers.
-const CONNECTION_THREAD_NAME: &str = "wip-server-connection";
 
 /// The server: listens on its Unix socket and serves each connection on a thread of its own.
 #[derive(Debug)]
@@ -51,7 +48,7 @@ impl Server {
 
         let listener = UnixListener::bind(socket)
             .map_err(|e| WipServerError::io(format!("failed to bind {}: {e}", socket.display())))?;
-        tracing::info!(socket = %socket.display(), version = env!("CARGO_PKG_VERSION"), "listening");
+        tracing::info!(socket = %socket.display(), version = SERVER_VERSION, "listening");
         Ok(Self { listener })
     }
 

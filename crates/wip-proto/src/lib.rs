@@ -18,7 +18,7 @@ pub mod v1;
 
 pub use crate::{
     error::{Error as WipProtoError, result::Result as WipProtoResult},
-    framing::{FramedStream, MAX_FRAME_LEN},
+    framing::FramedStream,
     request_id::RequestId,
     v1::{Envelope, HealthRequest, HealthResponse, HealthStatus, envelope::Payload},
 };

@@ -1,26 +1,14 @@
 use crate::{WipServerError, WipServerResult, daemon::ServerPaths};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{NEW_PROCESS_GROUP, POLL_INTERVAL, SERVE_SUBCOMMAND, START_TIMEOUT};
 
 use std::{
     fs::OpenOptions,
     os::unix::{net::UnixStream, process::CommandExt},
     process::{Child, Command, Stdio},
     thread,
-    time::{Duration, Instant},
+    time::Instant,
 };
-
-/// The subcommand that runs the server. It must match [`Command::Serve`](crate::args::Command).
-const SERVE_SUBCOMMAND: &str = "serve";
-
-/// How long to wait for a newly started server to accept connections.
-const START_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// How long to wait between attempts to connect to a newly started server.
-const POLL_INTERVAL: Duration = Duration::from_millis(50);
-
-/// The process group id that makes a child the leader of a new process group of its own.
-const NEW_PROCESS_GROUP: i32 = 0;
 
 /// Connects the proxy to the server, starting the server first if none is listening.
 #[derive(Debug)]

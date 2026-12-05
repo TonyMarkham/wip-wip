@@ -1,7 +1,5 @@
 use crate::args::Command;
 
-// ---------------------------------------------------------------------------------------------- //
-
 use clap::Parser;
 
 /// The server that `wip-client` installs into a WSL distro and reaches through `wsl.exe`.

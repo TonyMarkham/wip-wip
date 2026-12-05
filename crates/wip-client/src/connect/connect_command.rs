@@ -3,28 +3,12 @@ use crate::{
     connect::{HealthCheck, HealthReport, ServerBinary},
 };
 
-// ---------------------------------------------------------------------------------------------- //
-
+use wip_constants::{
+    CLIENT_BIN_NAME, CLIENT_CONNECT_SUBCOMMAND, SUPPORTED_ARCH, UNAME, UNAME_MACHINE_FLAG,
+};
 use wip_transport::{Distro, DistroName, InstalledDistros};
 
 use std::io::{self, Write};
-
-/// The name this binary is run as, used in the command lines it prints.
-const BIN_NAME: &str = env!("CARGO_BIN_NAME");
-
-/// The subcommand whose command lines are printed. It must match
-/// [`Command::Connect`](crate::args::Command::Connect).
-const CONNECT_SUBCOMMAND: &str = "connect";
-
-/// Prints the machine hardware name.
-const UNAME: &str = "uname";
-
-/// Makes `uname` print only the machine hardware name, such as `x86_64` or `aarch64`.
-const UNAME_MACHINE_FLAG: &str = "-m";
-
-/// The only architecture the server is built for (`x86_64-unknown-linux-musl`), as `uname -m`
-/// prints it.
-const SUPPORTED_ARCH: &str = "x86_64";
 
 /// The `connect` subcommand.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,7 +33,11 @@ impl ConnectCommand {
         match self.distro {
             None => {
                 for name in &installed {
-                    writeln!(stdout, "{BIN_NAME} {CONNECT_SUBCOMMAND} {name}").map_err(|e| {
+                    writeln!(
+                        stdout,
+                        "{CLIENT_BIN_NAME} {CLIENT_CONNECT_SUBCOMMAND} {name}"
+                    )
+                    .map_err(|e| {
                         WipClientError::output(format!(
                             "failed to write the connect command for {name}: {e}"
                         ))

@@ -1,34 +1,15 @@
 use crate::{WipClientError, WipClientResult};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{
+    BUILD_ID_HEX_DIGITS, INSTALL_ROOT, PROFILE_DIR, SERVER_BINARY_NAME, TARGET_DIR, WORKSPACE_ROOT,
+    WSL_SERVER_TARGET,
+};
 
 use std::{
     fs,
     hash::{DefaultHasher, Hasher},
     path::{Path, PathBuf},
 };
-
-/// The workspace root: this crate lives in `crates/wip-client`, two folders below it.
-const WORKSPACE_ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-
-/// Cargo's output folder, in the workspace root.
-const TARGET_DIR: &str = "target";
-
-/// The target the server is cross-compiled for. musl links it statically, so it runs in any
-/// x86_64 distro.
-const SERVER_TARGET: &str = "x86_64-unknown-linux-musl";
-
-/// The output folder of the release profile, inside the target's folder.
-const PROFILE_DIR: &str = "release";
-
-/// The server binary's file name, locally and in the distro.
-const SERVER_BINARY_NAME: &str = "wip-server";
-
-/// The folder, relative to the distro user's home, that holds one folder per installed build.
-const INSTALL_ROOT: &str = ".wip/server";
-
-/// The number of hex digits in a `u64`, so every build id has the same width.
-const BUILD_ID_HEX_DIGITS: usize = 16;
 
 /// The server binary built for [`SERVER_TARGET`] in the workspace's release output folder.
 ///
@@ -45,13 +26,13 @@ impl ServerBinary {
     pub(crate) fn locate() -> WipClientResult<Self> {
         let path = Path::new(WORKSPACE_ROOT)
             .join(TARGET_DIR)
-            .join(SERVER_TARGET)
+            .join(WSL_SERVER_TARGET)
             .join(PROFILE_DIR)
             .join(SERVER_BINARY_NAME);
         let bytes = fs::read(&path).map_err(|e| {
             WipClientError::server_binary(format!(
                 "failed to read the server binary {}: {e}; build it with `cargo build --release \
-                 --target {SERVER_TARGET} -p {SERVER_BINARY_NAME}`",
+                 --target {WSL_SERVER_TARGET} -p {SERVER_BINARY_NAME}`",
                 path.display()
             ))
         })?;

@@ -1,37 +1,11 @@
 use crate::{DistroName, WipTransportError, WipTransportResult};
 
-// ---------------------------------------------------------------------------------------------- //
+use wip_constants::{
+    BYTE_ORDER_MARK, CD_FLAG, DISTRIBUTION_FLAG, EXEC_FLAG, HOME_DIR, TEST_FALSE_CODE,
+    TEST_TRUE_CODE, WSL_EXE, WSL_UTF8_VAR,
+};
 
 use std::process::{Child, Command, Output, Stdio};
-
-/// The WSL launcher, found on `PATH`.
-const WSL_EXE: &str = "wsl.exe";
-
-/// Selects the distro a command runs in.
-const DISTRIBUTION_FLAG: &str = "--distribution";
-
-/// Sets the working directory the command starts in.
-const CD_FLAG: &str = "--cd";
-
-/// The working directory every distro command starts in: the user's home. `wsl.exe` expands `~`
-/// itself, so relative paths given to distro commands are relative to the home folder.
-const HOME_DIR: &str = "~";
-
-/// Runs the program directly, without a shell, so arguments reach it unchanged.
-const EXEC_FLAG: &str = "--exec";
-
-/// The environment variable that makes `wsl.exe` write its own output as UTF-8 instead of
-/// UTF-16. It is removed so `wsl.exe --list` always writes UTF-16.
-const WSL_UTF8_VAR: &str = "WSL_UTF8";
-
-/// The byte order mark that may start UTF-16 text. It is not part of the text.
-const BYTE_ORDER_MARK: char = '\u{feff}';
-
-/// The exit code with which `test` answers yes.
-const TEST_TRUE_CODE: i32 = 0;
-
-/// The exit code with which `test` answers no.
-const TEST_FALSE_CODE: i32 = 1;
 
 /// One `wsl.exe` invocation, built up and then run once.
 #[derive(Debug)]

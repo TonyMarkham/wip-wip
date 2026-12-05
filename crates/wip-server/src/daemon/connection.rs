@@ -1,13 +1,9 @@
 use crate::{WipServerError, WipServerResult};
 
-// ---------------------------------------------------------------------------------------------- //
-
+use wip_constants::SERVER_VERSION;
 use wip_proto::{Envelope, FramedStream, HealthResponse, HealthStatus, Payload, RequestId};
 
 use std::os::unix::net::UnixStream;
-
-/// The version of this server binary, reported by the /health route.
-const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// One client connection: reads request envelopes and writes their responses until the client
 /// closes the connection.
